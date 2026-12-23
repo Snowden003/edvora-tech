@@ -10,3 +10,8 @@
 
 /graphify-out
 *.log
+
+/build
+/scratch
+/.playwright-mcp
+/.phpunit.result.cache
