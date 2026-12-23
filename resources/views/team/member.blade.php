@@ -1,670 +1,1297 @@
+@php
+    $memberName = $member->name ?: 'Edvora Member';
+    $memberRole = $member->role_title ?: 'Team Member';
+    $isActive = $member->status === 'active';
+
+    $channels = [];
+
+    if ($member->phone) {
+        $channels[] = [
+            'label'    => 'Phone',
+            'value'    => $member->phone,
+            'href'     => 'tel:' . preg_replace('/[^0-9+]/', '', $member->phone),
+            'icon'     => 'phone',
+            'tone'     => 'emerald',
+            'external' => false,
+        ];
+    }
+
+    if ($member->email) {
+        $channels[] = [
+            'label'    => 'Email',
+            'value'    => $member->email,
+            'href'     => 'mailto:' . $member->email,
+            'icon'     => 'mail',
+            'tone'     => 'sky',
+            'external' => false,
+        ];
+    }
+
+    if ($member->telegram) {
+        $telegramHandle = ltrim($member->telegram, '@');
+        $channels[] = [
+            'label'    => 'Telegram',
+            'value'    => '@' . $telegramHandle,
+            'href'     => 'https://t.me/' . $telegramHandle,
+            'icon'     => 'telegram',
+            'tone'     => 'blue',
+            'external' => true,
+        ];
+    }
+
+    if ($member->linkedin) {
+        $linkedinRaw = trim($member->linkedin);
+        $linkedinUrl = str_starts_with($linkedinRaw, 'http')
+            ? $linkedinRaw
+            : 'https://linkedin.com/in/' . ltrim($linkedinRaw, '/');
+        $channels[] = [
+            'label'    => 'LinkedIn',
+            'value'    => preg_replace('#^https?://(www\.)?#i', '', rtrim($linkedinUrl, '/')),
+            'href'     => $linkedinUrl,
+            'icon'     => 'linkedin',
+            'tone'     => 'indigo',
+            'external' => true,
+        ];
+    }
+
+    if ($member->github) {
+        $githubRaw = trim($member->github);
+        $githubUrl = str_starts_with($githubRaw, 'http')
+            ? $githubRaw
+            : 'https://github.com/' . ltrim($githubRaw, '/');
+        $channels[] = [
+            'label'    => 'GitHub',
+            'value'    => preg_replace('#^https?://(www\.)?#i', '', rtrim($githubUrl, '/')),
+            'href'     => $githubUrl,
+            'icon'     => 'github',
+            'tone'     => 'slate',
+            'external' => true,
+        ];
+    }
+@endphp
 <!DOCTYPE html>
-<html lang="en" dir="ltr" class="dark">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f4f7fb">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <title>{{ $member->name }} | Verified Faculty Pass - Edvora Tech</title>
+    <title>{{ $memberName }} | Verified Member Pass - Edvora Tech</title>
 
-    <meta name="description" content="Official verified digital identity and faculty credentials for {{ $member->name }}, {{ $member->role_title }} at Edvora Tech.">
-    <meta property="og:title" content="{{ $member->name }} - {{ $member->role_title }} | Edvora Tech">
-    <meta property="og:description" content="Verified personnel digital identity and direct communication channels for {{ $member->name }} at Edvora Tech.">
+    <meta name="description" content="Verified digital identity and credentials for {{ $memberName }}, {{ $memberRole }} at Edvora Tech.">
+    <meta property="og:title" content="{{ $memberName }} - {{ $memberRole }} | Edvora Tech">
+    <meta property="og:description" content="Verified member identity for {{ $memberName }} at Edvora Tech.">
     <meta property="og:image" content="{{ $member->avatar_url }}">
     <meta property="og:type" content="profile">
     <meta property="og:url" content="{{ $member->public_url }}">
-    <meta name="theme-color" content="#030712">
+    <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Fonts & Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://ui-avatars.com">
 
-    {{-- Site styles compiled by Vite: replaces the runtime Tailwind CDN --}}
+    {{-- Site styles compiled by Vite: self-hosted Vazirmatn font + base reset --}}
     @vite('resources/css/app.css')
+
     <style>
+        :root {
+            color-scheme: light;
+            --vp-bg: #f4f7fb;
+            --vp-surface: #ffffff;
+            --vp-surface-muted: #f8fafc;
+            --vp-border: #e2e8f0;
+            --vp-border-strong: #cbd5e1;
+            --vp-text: #0f172a;
+            --vp-text-body: #334155;
+            --vp-text-muted: #5a6a80;
+            --vp-brand: #016ec7;
+            --vp-brand-hover: #0258a1;
+            --vp-brand-soft: #f0f7ff;
+            --vp-brand-border: #bae0fd;
+            --vp-success: #059669;
+            --vp-success-strong: #047857;
+            --vp-success-soft: #ecfdf5;
+            --vp-success-border: #a7f3d0;
+            --vp-radius: 26px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
         body {
-            font-family: 'Plus Jakarta Sans', 'Vazirmatn', system-ui, -apple-system, sans-serif;
-            background-color: #030712;
-            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body.vp-page {
+            font-family: 'Vazirmatn', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background-color: var(--vp-bg);
+            background-image:
+                radial-gradient(900px 420px at 10% -8%, rgba(12, 141, 233, 0.10), transparent 62%),
+                radial-gradient(720px 360px at 92% 2%, rgba(16, 185, 129, 0.08), transparent 60%);
+            background-repeat: no-repeat;
+            color: var(--vp-text-body);
             min-height: 100vh;
             min-height: 100dvh;
             overflow-x: hidden;
-            position: relative;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            line-height: 1.5;
         }
 
-        .font-mono, code, kbd {
-            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        body.vp-page img {
+            max-width: 100%;
         }
 
-        * {
+        .vp-sprite {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        /* Icons */
+        .vp-ico {
+            width: 1.15em;
+            height: 1.15em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: 0 0 auto;
+        }
+
+        .vp-ico--fill {
+            fill: currentColor;
+            stroke: none;
+        }
+
+        /* Skip link */
+        .vp-skip {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 100;
+            transform: translateY(-160%);
+            background: var(--vp-brand);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.18s ease;
+        }
+
+        .vp-skip:focus {
+            transform: translateY(0);
+        }
+
+        /* Focus visibility */
+        body.vp-page a:focus-visible,
+        body.vp-page button:focus-visible {
+            outline: 2px solid var(--vp-brand);
+            outline-offset: 2px;
+            border-radius: 12px;
+        }
+
+        .vp-shell {
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding:
+                max(18px, env(safe-area-inset-top))
+                clamp(16px, 4vw, 32px)
+                calc(28px + env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        /* Top bar */
+        .vp-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .vp-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--vp-text);
+            border-radius: 14px;
+            min-width: 0;
+            min-height: 44px;
+        }
+
+        .vp-brand__mark {
+            width: 38px;
+            height: 38px;
+            flex: 0 0 auto;
+            border-radius: 12px;
+            background: var(--vp-surface);
+            border: 1px solid var(--vp-border);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        }
+
+        .vp-brand__mark img {
+            width: 26px;
+            height: 26px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .vp-brand__text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+            min-width: 0;
+        }
+
+        .vp-brand__name {
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--vp-text);
+        }
+
+        .vp-brand__name span {
+            color: var(--vp-brand);
+        }
+
+        .vp-brand__sub {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--vp-text-muted);
+        }
+
+        .vp-navlink {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 44px;
+            padding: 10px 15px;
+            border-radius: 999px;
+            background: var(--vp-surface);
+            border: 1px solid var(--vp-border);
+            color: var(--vp-text-body);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+            touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
 
-        #bg-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            height: 100dvh;
-            z-index: 0;
-            pointer-events: none;
+        .vp-navlink:hover {
+            background: var(--vp-brand-soft);
+            border-color: var(--vp-brand-border);
+            color: var(--vp-brand);
         }
 
-        /* Glass surfaces */
-        .glass-card {
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(3, 7, 18, 0.94) 100%);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow:
-                0 25px 60px -15px rgba(0, 0, 0, 0.8),
-                0 0 0 1px rgba(255, 255, 255, 0.06),
-                inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+        /* Verified banner */
+        .vp-verified {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            border-radius: 22px;
+            background: var(--vp-success-soft);
+            border: 1px solid var(--vp-success-border);
+            box-shadow: 0 10px 24px -18px rgba(5, 150, 105, 0.55);
         }
 
-        .glass-subtle {
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        .vp-verified__seal {
+            width: 50px;
+            height: 50px;
+            flex: 0 0 auto;
+            border-radius: 15px;
+            background: var(--vp-success);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 20px -10px rgba(5, 150, 105, 0.65);
         }
 
-        /* Animated glowing border */
-        .glow-border {
+        .vp-verified__seal .vp-ico {
+            width: 27px;
+            height: 27px;
+        }
+
+        .vp-verified__body {
+            flex: 1 1 220px;
+            min-width: 0;
+        }
+
+        .vp-verified__title {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+            color: #065f46;
+        }
+
+        .vp-verified__text {
+            margin: 2px 0 0;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: var(--vp-success-strong);
+        }
+
+        .vp-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex: 0 0 auto;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid var(--vp-success-border);
+            color: var(--vp-success-strong);
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .vp-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: vpPulse 2.6s ease-in-out infinite;
+        }
+
+        @keyframes vpPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Layout */
+        .vp-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .vp-card {
+            background: var(--vp-surface);
+            border: 1px solid var(--vp-border);
+            border-radius: var(--vp-radius);
+            box-shadow: 0 16px 36px -28px rgba(15, 23, 42, 0.35);
+            min-width: 0;
+        }
+
+        /* Identity card */
+        .vp-idcard {
+            overflow: hidden;
+        }
+
+        .vp-idcard__accent {
+            height: 5px;
+            background: var(--vp-brand);
+        }
+
+        .vp-idcard__inner {
+            padding: 20px 22px 22px;
+        }
+
+        .vp-passrow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .vp-eyebrow {
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--vp-text-muted);
+        }
+
+        .vp-passid {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 9px;
+            background: var(--vp-surface-muted);
+            border: 1px solid var(--vp-border);
+            color: var(--vp-text-body);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .vp-passid .vp-ico {
+            width: 14px;
+            height: 14px;
+            color: var(--vp-brand);
+        }
+
+        .vp-identity {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .vp-avatar {
             position: relative;
+            width: 112px;
+            height: 112px;
+            margin-bottom: 14px;
+            flex: 0 0 auto;
         }
 
-        .glow-border::before {
-            content: '';
+        .vp-avatar img {
+            display: block;
+            width: 112px;
+            height: 112px;
+            border-radius: 32px;
+            object-fit: cover;
+            background: #f1f5f9;
+            border: 1px solid var(--vp-border);
+            box-shadow: 0 16px 30px -20px rgba(2, 6, 23, 0.45);
+        }
+
+        .vp-avatar__check {
             position: absolute;
-            inset: -1.5px;
-            border-radius: inherit;
-            padding: 1.5px;
-            background: linear-gradient(135deg, rgba(12, 141, 233, 0.65), rgba(14, 165, 233, 0.25), rgba(168, 85, 247, 0.55), rgba(12, 141, 233, 0.65));
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            z-index: 25;
-            animation: borderGradient 9s linear infinite;
+            right: -6px;
+            bottom: -6px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--vp-success);
+            border: 3px solid #fff;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 8px 16px -8px rgba(5, 150, 105, 0.6);
         }
 
-        @keyframes borderGradient {
-            0% { filter: hue-rotate(0deg); }
-            100% { filter: hue-rotate(360deg); }
+        .vp-avatar__check .vp-ico {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2.5;
         }
 
-        /* QR render container */
-        .qr-render svg {
+        .vp-name {
+            margin: 0;
+            font-size: clamp(1.5rem, 4vw, 1.9rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            color: var(--vp-text);
+            overflow-wrap: anywhere;
+            text-wrap: balance;
+        }
+
+        .vp-role {
+            margin: 5px 0 0;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--vp-brand);
+            overflow-wrap: anywhere;
+        }
+
+        .vp-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 13px;
+        }
+
+        .vp-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--vp-surface-muted);
+            border: 1px solid var(--vp-border);
+            color: var(--vp-text-body);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .vp-chip .vp-ico {
+            width: 14px;
+            height: 14px;
+            color: var(--vp-brand);
+        }
+
+        .vp-chip span {
+            overflow-wrap: anywhere;
+        }
+
+        /* QR block */
+        .vp-qrrow {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 18px;
+            background: var(--vp-surface-muted);
+            border: 1px solid var(--vp-border);
+        }
+
+        .vp-qrbox {
+            flex: 0 0 auto;
+            width: 88px;
+            height: 88px;
+            padding: 8px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid var(--vp-border);
+            display: grid;
+            place-items: center;
+        }
+
+        .vp-qrbox svg {
             width: 100%;
             height: 100%;
             display: block;
         }
 
-        /* Shimmer highlight on the primary CTA */
-        .shimmer-btn {
-            position: relative;
-            overflow: hidden;
+        .vp-qrtext {
+            min-width: 0;
         }
 
-        .shimmer-btn::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(
-                60deg,
-                transparent 30%,
-                rgba(255, 255, 255, 0.18) 40%,
-                rgba(255, 255, 255, 0.35) 50%,
-                rgba(255, 255, 255, 0.18) 60%,
-                transparent 70%
-            );
-            transform: rotate(30deg) translateX(-150%);
-            animation: shimmerEffect 4.5s infinite ease-in-out;
+        .vp-qrtext strong {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--vp-text);
+        }
+
+        .vp-qrtext span {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.73rem;
+            line-height: 1.45;
+            color: var(--vp-text-muted);
+        }
+
+        /* Buttons */
+        .vp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            line-height: 1.2;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .vp-btn .vp-ico {
+            width: 17px;
+            height: 17px;
+        }
+
+        .vp-btn:active {
+            transform: translateY(1px);
+        }
+
+        .vp-btn--primary {
+            margin-top: 14px;
+            background: var(--vp-brand);
+            color: #fff;
+            box-shadow: 0 12px 24px -14px rgba(1, 110, 199, 0.65);
+        }
+
+        .vp-btn--primary:hover {
+            background: var(--vp-brand-hover);
+        }
+
+        .vp-btn--ghost {
+            background: var(--vp-surface);
+            border-color: var(--vp-border);
+            color: var(--vp-text-body);
+        }
+
+        .vp-btn--ghost:hover {
+            background: var(--vp-brand-soft);
+            border-color: var(--vp-brand-border);
+            color: var(--vp-brand);
+        }
+
+        /* Right column */
+        .vp-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .vp-section {
+            padding: 20px 22px;
+        }
+
+        .vp-section__title {
+            margin: 0 0 12px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--vp-text-muted);
+        }
+
+        .vp-bio {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: var(--vp-text-body);
+            overflow-wrap: anywhere;
+            text-wrap: pretty;
+        }
+
+        /* Contact channels */
+        .vp-channels {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vp-channel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid var(--vp-border);
+            background: var(--vp-surface);
+            color: inherit;
+            text-decoration: none;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .vp-channel:hover {
+            background: #f8fbff;
+            border-color: var(--vp-brand-border);
+        }
+
+        .vp-channel__icon {
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+        }
+
+        .vp-channel__icon .vp-ico {
+            width: 18px;
+            height: 18px;
+        }
+
+        .vp-channel__body {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .vp-channel__label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--vp-text-muted);
+        }
+
+        .vp-channel__value {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--vp-text);
+            overflow-wrap: anywhere;
+        }
+
+        .vp-channel__arrow {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            color: #7a8aa0;
+            transition: color 0.18s ease;
+        }
+
+        .vp-channel:hover .vp-channel__arrow {
+            color: var(--vp-brand);
+        }
+
+        .vp-tone--emerald { background: #ecfdf5; color: #047857; }
+        .vp-tone--sky { background: #f0f9ff; color: #0369a1; }
+        .vp-tone--blue { background: #eff6ff; color: #1d4ed8; }
+        .vp-tone--indigo { background: #eef2ff; color: #4338ca; }
+        .vp-tone--slate { background: #f1f5f9; color: #334155; }
+
+        /* Pass details */
+        .vp-dl {
+            margin: 0;
+            display: grid;
+        }
+
+        .vp-dl__row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 9px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .vp-dl__row:first-child {
+            padding-top: 0;
+        }
+
+        .vp-dl__row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .vp-dl dt {
+            margin: 0;
+            flex: 0 0 auto;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--vp-text-muted);
+        }
+
+        .vp-dl dd {
+            margin: 0;
+            min-width: 0;
+            text-align: right;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--vp-text);
+            overflow-wrap: anywhere;
+        }
+
+        .vp-dl dd.vp-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--vp-text-body);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .vp-status-ok {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--vp-success-strong);
+        }
+
+        .vp-status-ok .vp-ico {
+            width: 14px;
+            height: 14px;
+            stroke-width: 2.5;
+        }
+
+        .vp-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        /* Footer */
+        .vp-foot {
+            margin: 22px 0 0;
+            padding: 0 8px;
+            text-align: center;
+            font-size: 0.7rem;
+            line-height: 1.55;
+            color: #58687e;
+            text-wrap: balance;
+        }
+
+        .vp-foot strong {
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .vp-foot__proto {
+            display: inline;
+        }
+
+        @media (max-width: 560px) {
+            .vp-foot__sep {
+                display: none;
+            }
+
+            .vp-foot__proto {
+                display: block;
+            }
+        }
+
+        /* Toast */
+        .vp-toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + env(safe-area-inset-bottom));
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            max-width: calc(100vw - 32px);
+            padding: 11px 16px;
+            border-radius: 14px;
+            background: #0f172a;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 20px 44px -18px rgba(2, 6, 23, 0.6);
+            opacity: 0;
+            visibility: hidden;
             pointer-events: none;
+            transform: translate(-50%, 16px);
+            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
         }
 
-        @keyframes shimmerEffect {
-            0% { transform: rotate(30deg) translateX(-150%); }
-            40%, 100% { transform: rotate(30deg) translateX(150%); }
+        .vp-toast.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, 0);
         }
 
-        /* Ambient orbs */
-        .orb-float {
-            animation: floatSlow 7s ease-in-out infinite;
+        .vp-toast .vp-ico {
+            width: 16px;
+            height: 16px;
+            color: #34d399;
+            stroke-width: 2.5;
         }
 
-        .orb-float-reverse {
-            animation: floatSlow 9s ease-in-out infinite reverse;
+        /* Responsive */
+        @media (max-width: 820px) {
+            .vp-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-14px) scale(1.04); }
+        @media (max-width: 420px) {
+            .vp-idcard__inner {
+                padding: 18px 16px 18px;
+            }
+
+            .vp-section {
+                padding: 18px 16px;
+            }
+
+            .vp-qrrow {
+                gap: 12px;
+                padding: 10px;
+            }
+
+            .vp-qrbox {
+                width: 78px;
+                height: 78px;
+            }
+
+            .vp-actions {
+                grid-template-columns: 1fr;
+            }
         }
 
-        /* Keyboard focus */
-        a:focus-visible,
-        button:focus-visible {
-            outline: 2px solid #36a7f7;
-            outline-offset: 2px;
-            border-radius: 6px;
-        }
-
-        /* Respect reduced-motion preferences */
         @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
             }
 
-            #bg-canvas {
-                display: none;
+            .vp-dot {
+                animation: none;
             }
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen p-3 sm:p-6 lg:p-10">
+<body class="vp-page">
+    @include('components.page-loader')
 
-    <a href="#mainCard" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-brand-600 focus:text-white focus:text-xs focus:font-bold">
-        Skip to faculty pass
-    </a>
+    {{-- Inline SVG icon sprite (no icon CDN dependency) --}}
+    <svg class="vp-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+        <defs>
+            <symbol id="vp-i-shield" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m8.5 12 2.5 2.5 4.5-5"/>
+            </symbol>
+            <symbol id="vp-i-check" viewBox="0 0 24 24">
+                <path d="M20 6 9 17l-5-5"/>
+            </symbol>
+            <symbol id="vp-i-building" viewBox="0 0 24 24">
+                <path d="M3 21h18"/>
+                <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
+                <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>
+            </symbol>
+            <symbol id="vp-i-calendar" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+            </symbol>
+            <symbol id="vp-i-badge" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <circle cx="8.5" cy="11" r="2"/>
+                <path d="M5.5 16c.6-1.2 1.8-1.8 3-1.8s2.4.6 3 1.8M14 9h5M14 13h5"/>
+            </symbol>
+            <symbol id="vp-i-phone" viewBox="0 0 24 24">
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+            </symbol>
+            <symbol id="vp-i-mail" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-10 7L2 7"/>
+            </symbol>
+            <symbol id="vp-i-copy" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </symbol>
+            <symbol id="vp-i-share" viewBox="0 0 24 24">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>
+            </symbol>
+            <symbol id="vp-i-download" viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <path d="m7 10 5 5 5-5"/>
+                <path d="M12 15V3"/>
+            </symbol>
+            <symbol id="vp-i-people" viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>
+            </symbol>
+            <symbol id="vp-i-arrow" viewBox="0 0 24 24">
+                <path d="m9 18 6-6-6-6"/>
+            </symbol>
+            <symbol id="vp-i-telegram" viewBox="0 0 24 24">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </symbol>
+            <symbol id="vp-i-linkedin" viewBox="0 0 24 24">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+            </symbol>
+            <symbol id="vp-i-github" viewBox="0 0 24 24">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+            </symbol>
+        </defs>
+    </svg>
 
-    <!-- Optional 3D particle background -->
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <a class="vp-skip" href="#memberCard">Skip to verified member details</a>
 
-    <!-- Ambient gradient orbs (pure CSS, no blur filters) -->
-    <div class="fixed top-12 left-1/4 w-80 h-80 rounded-full pointer-events-none orb-float" style="background: radial-gradient(circle, rgba(12,141,233,0.18), transparent 70%)" aria-hidden="true"></div>
-    <div class="fixed bottom-12 right-1/4 w-96 h-96 rounded-full pointer-events-none orb-float-reverse" style="background: radial-gradient(circle, rgba(168,85,247,0.14), transparent 70%)" aria-hidden="true"></div>
-    <div class="fixed top-1/2 right-12 w-64 h-64 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(14,165,233,0.10), transparent 70%)" aria-hidden="true"></div>
-
-    <div class="w-full max-w-5xl mx-auto my-auto relative z-10 space-y-4">
-
-        <!-- Verified security banner -->
-        <header class="glass-subtle rounded-2xl px-4 sm:px-5 py-3 flex items-center justify-between gap-3 shadow-2xl">
-            <div class="flex items-center gap-3 min-w-0">
-                <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+    <div class="vp-shell">
+        <header class="vp-topbar">
+            <a class="vp-brand" href="{{ url('/') }}" aria-label="Edvora Tech home">
+                <span class="vp-brand__mark" aria-hidden="true">
+                    <img src="{{ asset('favicon.png') }}" alt="" width="26" height="26" decoding="async">
                 </span>
-                <span class="text-[10px] sm:text-xs font-bold tracking-wider uppercase text-emerald-400 font-mono truncate">
-                    Official Cryptographic Faculty Pass
+                <span class="vp-brand__text">
+                    <span class="vp-brand__name" translate="no">EDVORA <span>TECH</span></span>
+                    <span class="vp-brand__sub">Team Verification</span>
                 </span>
-            </div>
+            </a>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('team.index') }}" class="text-xs font-semibold text-brand-400 hover:text-brand-300 transition-colors flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700">
-                    <i class="bi bi-people" aria-hidden="true"></i>
-                    <span>All Faculty</span>
-                </a>
-                <a href="{{ url('/') }}" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors group">
-                    <span class="font-bold text-slate-300 group-hover:text-brand-400 transition-colors">Edvora Tech</span>
-                    <i class="bi bi-arrow-up-right text-[10px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true"></i>
-                </a>
-            </div>
+            <a class="vp-navlink" href="{{ route('team.index') }}">
+                <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-people"></use></svg>
+                <span>Our Team</span>
+            </a>
         </header>
 
-        <!-- Identity card -->
-        <main id="mainCard" class="glass-card rounded-[2.5rem] overflow-hidden relative glow-border">
-            <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+        <main id="memberCard">
+            <section class="vp-verified" aria-label="Verification status">
+                <div class="vp-verified__seal" aria-hidden="true">
+                    <svg class="vp-ico"><use href="#vp-i-shield"></use></svg>
+                </div>
+                <div class="vp-verified__body">
+                    <p class="vp-verified__title">Verified Member at Edvora Tech</p>
+                    <p class="vp-verified__text">Edvora Tech has verified this identity as an official team member.</p>
+                </div>
+                <span class="vp-pill">
+                    <span class="vp-dot" aria-hidden="true"></span>
+                    {{ $isActive ? 'Active' : ucfirst((string) $member->status) }} &middot; Verified
+                </span>
+            </section>
 
-                <!-- Left column: identity & QR showcase -->
-                <div class="md:col-span-5 bg-gradient-to-b from-slate-900/90 via-slate-950/95 to-slate-950/95 p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10 relative overflow-hidden">
-
-                    <!-- Cyber grid watermark -->
-                    <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" aria-hidden="true"></div>
-                    <div class="absolute -top-16 -left-16 w-48 h-48 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(12,141,233,0.25), transparent 70%)" aria-hidden="true"></div>
-                    <div class="absolute -bottom-16 -right-16 w-48 h-48 rounded-full pointer-events-none" style="background: radial-gradient(circle, rgba(14,165,233,0.20), transparent 70%)" aria-hidden="true"></div>
-
-                    <!-- ID header -->
-                    <div class="relative z-10 flex items-center justify-between gap-2 mb-6">
-                        @if($member->employee_id)
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/15 text-xs font-mono font-bold text-slate-200 shadow-sm">
-                            <span class="text-brand-400">ID:</span>
-                            <span>{{ $member->employee_id }}</span>
+            <div class="vp-grid">
+                {{-- Identity card --}}
+                <section class="vp-card vp-idcard" aria-labelledby="memberName">
+                    <div class="vp-idcard__accent" aria-hidden="true"></div>
+                    <div class="vp-idcard__inner">
+                        <div class="vp-passrow">
+                            <span class="vp-eyebrow">Digital Member Pass</span>
+                            @if($member->employee_id)
+                                <span class="vp-passid" translate="no">
+                                    <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-badge"></use></svg>
+                                    {{ $member->employee_id }}
+                                </span>
+                            @endif
                         </div>
-                        @endif
 
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-[11px] font-bold text-emerald-400">
-                            <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
-                            <span>Verified Member</span>
-                        </div>
-                    </div>
-
-                    <!-- Avatar & identity -->
-                    <div class="relative z-10 flex flex-col items-center text-center space-y-4 mb-6">
-                        <div class="relative">
-                            <div class="absolute -inset-1.5 rounded-[2rem] bg-gradient-to-r from-brand-400 via-sky-500 to-purple-500 opacity-60 blur-md" aria-hidden="true"></div>
-
-                            <img
-                                src="{{ $member->avatar_url }}"
-                                alt="Portrait of {{ $member->name }}"
-                                width="128"
-                                height="128"
-                                class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-[1.8rem] object-cover border-4 border-slate-950 shadow-2xl bg-slate-900"
-                                onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($member->name) }}&background=0c8de9&color=ffffff&size=256&bold=true'"
-                            />
-
-                            @if($member->status === 'active')
-                            <div class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 border-4 border-slate-950 flex items-center justify-center text-white text-xs shadow-lg" title="Active faculty member">
-                                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                        <div class="vp-identity">
+                            <div class="vp-avatar">
+                                <img
+                                    src="{{ $member->avatar_url }}"
+                                    alt="Portrait of {{ $memberName }}"
+                                    width="112"
+                                    height="112"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                    onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name={{ urlencode($memberName) }}&amp;background=016ec7&amp;color=ffffff&amp;size=224&amp;bold=true';"
+                                >
+                                @if($isActive)
+                                    <span class="vp-avatar__check" title="Verified member" aria-hidden="true">
+                                        <svg class="vp-ico"><use href="#vp-i-check"></use></svg>
+                                    </span>
+                                @endif
                             </div>
-                            @endif
+
+                            <h1 class="vp-name" id="memberName" dir="auto" translate="no">{{ $memberName }}</h1>
+                            <p class="vp-role" dir="auto">{{ $memberRole }}</p>
+
+                            <div class="vp-chips">
+                                @if($member->department)
+                                    <span class="vp-chip">
+                                        <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-building"></use></svg>
+                                        <span dir="auto">{{ $member->department }}</span>
+                                    </span>
+                                @endif
+                                @if($member->joined_date)
+                                    <span class="vp-chip">
+                                        <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-calendar"></use></svg>
+                                        <span>Joined <time datetime="{{ $member->joined_date->toDateString() }}">{{ $member->joined_date->format('M Y') }}</time></span>
+                                    </span>
+                                @endif
+                            </div>
                         </div>
 
-                        <div class="space-y-1">
-                            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
-                                {{ $member->name }}
-                            </h1>
-                            <p class="text-sm sm:text-base font-bold bg-gradient-to-r from-brand-300 via-cyan-300 to-sky-400 bg-clip-text text-transparent">
-                                {{ $member->role_title }}
-                            </p>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-center gap-2">
-                            @if($member->department)
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-semibold text-slate-300">
-                                <i class="bi bi-buildings text-brand-400" aria-hidden="true"></i>
-                                <span>{{ $member->department }}</span>
-                            </span>
-                            @endif
-                            @if($member->joined_date)
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-semibold text-slate-300">
-                                <i class="bi bi-calendar3 text-brand-400" aria-hidden="true"></i>
-                                <span>Joined {{ $member->joined_date->format('M Y') }}</span>
-                            </span>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- QR code -->
-                    <div class="relative z-10 p-4 rounded-3xl bg-slate-950/70 border border-slate-800/80 text-center space-y-3">
-                        <div class="p-3 bg-white rounded-2xl shadow-xl border border-slate-200 inline-block mx-auto max-w-[170px]">
-                            <div class="w-32 h-32 qr-render" role="img" aria-label="QR code linking to this verified profile">
+                        <div class="vp-qrrow">
+                            <div class="vp-qrbox" role="img" aria-label="QR code linking to this verified Edvora Tech profile">
                                 {!! $qrSvg !!}
                             </div>
+                            <div class="vp-qrtext">
+                                <strong>Scan to verify</strong>
+                                <span>Point a phone camera at the code to open this verified profile.</span>
+                            </div>
                         </div>
-                        <p class="text-[11px] text-slate-400 font-mono">
-                            Scan with phone camera for verified check
-                        </p>
-                    </div>
 
-                    <!-- Save contact -->
-                    <div class="relative z-10 pt-4">
-                        <a
-                            href="{{ $member->vcard_url }}"
-                            data-haptic
-                            class="shimmer-btn w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-brand-600 via-sky-500 to-purple-600 hover:from-brand-500 hover:to-sky-400 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-brand-500/25 active:scale-[0.98] transition-all"
-                        >
-                            <i class="bi bi-person-plus-fill text-base" aria-hidden="true"></i>
+                        <a href="{{ $member->vcard_url }}" class="vp-btn vp-btn--primary" data-haptic>
+                            <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-download"></use></svg>
                             <span>Save Contact to Phone (vCard)</span>
                         </a>
                     </div>
-                </div>
+                </section>
 
-                <!-- Right column: bio, direct channels & verification -->
-                <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between bg-slate-950/80 relative">
-                    <div>
-                        <!-- Action bar -->
-                        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-800/80">
-                            <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 font-mono">
-                                <span class="w-2 h-2 rounded-full bg-cyan-400" aria-hidden="true"></span>
-                                Faculty Credentials &amp; Direct Channels
-                            </h2>
+                {{-- Details column --}}
+                <div class="vp-stack">
+                    @if(filled($member->bio))
+                        <section class="vp-card vp-section" aria-labelledby="aboutHeading">
+                            <h2 class="vp-section__title" id="aboutHeading">About</h2>
+                            <p class="vp-bio" dir="auto">{{ $member->bio }}</p>
+                        </section>
+                    @endif
 
-                            <div class="flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    id="copyLinkBtn"
-                                    aria-label="Copy profile link"
-                                    class="flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-bold border border-slate-700 transition-colors active:scale-95"
-                                >
-                                    <i class="bi bi-copy text-brand-400" aria-hidden="true"></i>
-                                    <span id="copyBtnText">Copy Link</span>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    id="shareBtn"
-                                    aria-label="Share profile"
-                                    class="flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-bold border border-slate-700 transition-colors active:scale-95"
-                                >
-                                    <i class="bi bi-share text-sky-400" aria-hidden="true"></i>
-                                    <span>Share</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Executive bio -->
-                        @if($member->bio)
-                        <section class="mb-6" aria-labelledby="bioHeading">
-                            <h2 id="bioHeading" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">
-                                Executive Statement &amp; Responsibilities
-                            </h2>
-                            <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 text-xs sm:text-sm text-slate-200 leading-relaxed relative overflow-hidden">
-                                <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-brand-400 via-cyan-400 to-purple-500" aria-hidden="true"></div>
-                                <p class="pl-3 italic break-words">
-                                    &ldquo;{{ $member->bio }}&rdquo;
-                                </p>
+                    @if(count($channels) > 0)
+                        <section class="vp-card vp-section" aria-labelledby="contactHeading">
+                            <h2 class="vp-section__title" id="contactHeading">Contact</h2>
+                            <div class="vp-channels">
+                                @foreach($channels as $channel)
+                                    <a
+                                        class="vp-channel"
+                                        href="{{ $channel['href'] }}"
+                                        @if($channel['external']) target="_blank" rel="noopener noreferrer" @endif
+                                        data-haptic
+                                    >
+                                        <span class="vp-channel__icon vp-tone--{{ $channel['tone'] }}" aria-hidden="true">
+                                            <svg class="vp-ico{{ in_array($channel['icon'], ['telegram', 'linkedin', 'github'], true) ? ' vp-ico--fill' : '' }}">
+                                                <use href="#vp-i-{{ $channel['icon'] }}"></use>
+                                            </svg>
+                                        </span>
+                                        <span class="vp-channel__body">
+                                            <span class="vp-channel__label">{{ $channel['label'] }}</span>
+                                            <span class="vp-channel__value">{{ $channel['value'] }}</span>
+                                        </span>
+                                        <svg class="vp-ico vp-channel__arrow" aria-hidden="true"><use href="#vp-i-arrow"></use></svg>
+                                    </a>
+                                @endforeach
                             </div>
                         </section>
-                        @endif
+                    @endif
 
-                        <!-- Direct channels -->
-                        <section aria-labelledby="channelsHeading" class="mb-6">
-                            <h2 id="channelsHeading" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">
-                                Direct Verified Channels
-                            </h2>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                @if($member->phone)
-                                <a href="tel:{{ $member->phone }}" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition-colors group active:scale-[0.99]">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm group-hover:scale-110 transition-transform">
-                                            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
-                                        </div>
-                                        <div>
-                                            <span class="text-[10px] text-slate-400 uppercase font-mono block">Direct Phone</span>
-                                            <span class="text-xs font-bold text-white font-mono">{{ $member->phone }}</span>
-                                        </div>
-                                    </div>
-                                    <i class="bi bi-chevron-right text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition text-xs" aria-hidden="true"></i>
-                                </a>
-                                @endif
-
-                                @if($member->email)
-                                <a href="mailto:{{ $member->email }}" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition-colors group active:scale-[0.99]">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-sm group-hover:scale-110 transition-transform shrink-0">
-                                            <i class="bi bi-envelope-fill" aria-hidden="true"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <span class="text-[10px] text-slate-400 uppercase font-mono block">Official Email</span>
-                                            <span class="text-xs font-bold text-white font-mono truncate block">{{ $member->email }}</span>
-                                        </div>
-                                    </div>
-                                    <i class="bi bi-chevron-right text-slate-600 group-hover:text-sky-400 group-hover:translate-x-0.5 transition text-xs shrink-0" aria-hidden="true"></i>
-                                </a>
-                                @endif
-
-                                @if($member->telegram)
-                                <a href="https://t.me/{{ ltrim($member->telegram, '@') }}" target="_blank" rel="noreferrer" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition-colors group active:scale-[0.99]">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-sm group-hover:scale-110 transition-transform">
-                                            <i class="bi bi-telegram" aria-hidden="true"></i>
-                                        </div>
-                                        <div>
-                                            <span class="text-[10px] text-slate-400 uppercase font-mono block">Telegram Handle</span>
-                                            <span class="text-xs font-bold text-white font-mono">@{{ ltrim($member->telegram, '@') }}</span>
-                                        </div>
-                                    </div>
-                                    <i class="bi bi-box-arrow-up-right text-slate-600 group-hover:text-blue-400 transition text-xs" aria-hidden="true"></i>
-                                </a>
-                                @endif
-
-                                @if($member->linkedin)
-                                <a href="{{ str_starts_with($member->linkedin, 'http') ? $member->linkedin : 'https://linkedin.com/in/' . $member->linkedin }}" target="_blank" rel="noreferrer" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition-colors group active:scale-[0.99]">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-sm group-hover:scale-110 transition-transform shrink-0">
-                                            <i class="bi bi-linkedin" aria-hidden="true"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <span class="text-[10px] text-slate-400 uppercase font-mono block">LinkedIn Profile</span>
-                                            <span class="text-xs font-bold text-white font-mono truncate block">{{ $member->linkedin }}</span>
-                                        </div>
-                                    </div>
-                                    <i class="bi bi-box-arrow-up-right text-slate-600 group-hover:text-indigo-400 transition text-xs shrink-0" aria-hidden="true"></i>
-                                </a>
-                                @endif
-
-                                @if($member->github)
-                                <a href="{{ str_starts_with($member->github, 'http') ? $member->github : 'https://github.com/' . $member->github }}" target="_blank" rel="noreferrer" class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-700 transition-colors group active:scale-[0.99] sm:col-span-2">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-9 h-9 rounded-xl bg-slate-800 text-slate-200 flex items-center justify-center text-sm group-hover:scale-110 transition-transform shrink-0">
-                                            <i class="bi bi-github" aria-hidden="true"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <span class="text-[10px] text-slate-400 uppercase font-mono block">GitHub Repository</span>
-                                            <span class="text-xs font-bold text-white font-mono truncate block">{{ $member->github }}</span>
-                                        </div>
-                                    </div>
-                                    <i class="bi bi-box-arrow-up-right text-slate-600 group-hover:text-white transition text-xs shrink-0" aria-hidden="true"></i>
-                                </a>
-                                @endif
+                    <section class="vp-card vp-section" aria-labelledby="passHeading">
+                        <h2 class="vp-section__title" id="passHeading">Pass Details</h2>
+                        <dl class="vp-dl">
+                            <div class="vp-dl__row">
+                                <dt>Status</dt>
+                                <dd>
+                                    <span class="vp-status-ok">
+                                        <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-check"></use></svg>
+                                        <span>{{ $isActive ? 'Active' : ucfirst((string) $member->status) }} &middot; Verified</span>
+                                    </span>
+                                </dd>
                             </div>
-                        </section>
-                    </div>
-
-                    <!-- Cryptographic authentication footer -->
-                    <footer class="pt-5 mt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-                        <div class="space-y-0.5">
-                            <div class="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-slate-300 font-semibold">
-                                <i class="bi bi-shield-check text-brand-400" aria-hidden="true"></i>
-                                <span>Authenticated by Edvora Tech Learning Ecosystem</span>
+                            @if($member->joined_date)
+                                <div class="vp-dl__row">
+                                    <dt>Member since</dt>
+                                    <dd>
+                                        <time datetime="{{ $member->joined_date->toDateString() }}">{{ $member->joined_date->format('F Y') }}</time>
+                                    </dd>
+                                </div>
+                            @endif
+                            <div class="vp-dl__row">
+                                <dt>Pass ID</dt>
+                                <dd class="vp-mono" translate="no">{{ $member->uuid }}</dd>
                             </div>
-                            <p class="text-[10px] text-slate-500 font-mono tracking-wider">
-                                CRYPTOGRAPHIC SEC-UUID: {{ $member->uuid }}
-                            </p>
+                            <div class="vp-dl__row">
+                                <dt>Issued by</dt>
+                                <dd>Edvora Tech Learning Ecosystem</dd>
+                            </div>
+                        </dl>
+
+                        <div class="vp-actions">
+                            <button type="button" id="vpCopyBtn" class="vp-btn vp-btn--ghost" data-haptic>
+                                <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-copy"></use></svg>
+                                <span id="vpCopyLabel">Copy Link</span>
+                            </button>
+                            <button type="button" id="vpShareBtn" class="vp-btn vp-btn--ghost" aria-label="Share this verified profile" data-haptic>
+                                <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-share"></use></svg>
+                                <span>Share</span>
+                            </button>
                         </div>
-
-                        <a href="{{ route('team.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition-colors shrink-0 group">
-                            <span>Browse All Faculty</span>
-                            <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform" aria-hidden="true"></i>
-                        </a>
-                    </footer>
+                    </section>
                 </div>
-
             </div>
+
+            <p class="vp-foot">
+                <strong>Official Edvora Tech Digital Member Pass</strong><br>
+                <span>Authenticated by Edvora Tech Learning Ecosystem</span><span class="vp-foot__sep"> &middot; </span><span class="vp-foot__proto">Protocol EDV&#8209;2026</span>
+            </p>
         </main>
-
-        <p class="text-center text-[11px] text-slate-500 px-4 leading-normal font-mono">
-            Official Executive Landscape ID Pass &bull; Validated under Edvora Cryptographic Protocol EDV-2026
-        </p>
-
     </div>
 
-    <!-- Toast notification -->
-    <div
-        id="toast"
-        role="status"
-        aria-live="polite"
-        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none flex items-center gap-2.5 bg-slate-900/95 text-white text-xs font-bold px-5 py-3 rounded-2xl border border-slate-700 shadow-2xl"
-    >
-        <i class="bi bi-check-circle-fill text-emerald-400 text-sm" aria-hidden="true"></i>
-        <span id="toastMessage">Link copied to clipboard!</span>
+    <div id="vpToast" class="vp-toast" role="status" aria-live="polite" aria-atomic="true">
+        <svg class="vp-ico" aria-hidden="true"><use href="#vp-i-check"></use></svg>
+        <span id="vpToastText">Profile link copied to clipboard.</span>
     </div>
 
     <script>
-        const memberName = @json($member->name);
-        const memberRole = @json($member->role_title);
+        (function () {
+            'use strict';
 
-        function triggerHaptic() {
-            if (navigator.vibrate) {
-                navigator.vibrate(40);
+            var memberName = @json($memberName);
+            var memberRole = @json($memberRole);
+            var toast = document.getElementById('vpToast');
+            var toastText = document.getElementById('vpToastText');
+            var toastTimer = null;
+
+            function showToast(message) {
+                if (!toast || !toastText) return;
+                toastText.textContent = message;
+                toast.classList.add('is-visible');
+                window.clearTimeout(toastTimer);
+                toastTimer = window.setTimeout(function () {
+                    toast.classList.remove('is-visible');
+                }, 2600);
             }
-        }
 
-        document.querySelectorAll('[data-haptic]').forEach((element) => {
-            element.addEventListener('click', triggerHaptic);
-        });
-
-        const toast = document.getElementById('toast');
-        const toastMessage = document.getElementById('toastMessage');
-        let toastTimer = null;
-
-        function showToast(message) {
-            toastMessage.textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-            }, 3000);
-        }
-
-        const copyBtnText = document.getElementById('copyBtnText');
-
-        async function copyLink() {
-            triggerHaptic();
-            try {
-                await navigator.clipboard.writeText(window.location.href);
-                showToast('Verified profile link copied to clipboard!');
-                const original = copyBtnText.textContent;
-                copyBtnText.textContent = 'Copied!';
-                setTimeout(() => {
-                    copyBtnText.textContent = original;
-                }, 2000);
-            } catch (error) {
-                showToast('Could not copy the link.');
-            }
-        }
-
-        document.getElementById('copyLinkBtn').addEventListener('click', copyLink);
-
-        document.getElementById('shareBtn').addEventListener('click', async () => {
-            triggerHaptic();
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: `${memberName} | Edvora Tech Faculty Pass`,
-                        text: `View verified credentials and channels of ${memberName} (${memberRole}) at Edvora Tech.`,
-                        url: window.location.href,
-                    });
-                } catch (error) {
-                    /* User cancelled the share sheet */
+            function triggerHaptic() {
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(35); } catch (error) {}
                 }
-            } else {
-                copyLink();
             }
-        });
-    </script>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script>
-        (function initThreeBackground() {
-            const canvas = document.getElementById('bg-canvas');
-            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!canvas || reducedMotion) return;
+            document.querySelectorAll('[data-haptic]').forEach(function (element) {
+                element.addEventListener('click', triggerHaptic);
+            });
 
-            let attempts = 0;
+            var copyLabel = document.getElementById('vpCopyLabel');
 
-            function boot() {
-                if (typeof THREE === 'undefined') {
-                    attempts += 1;
-                    if (attempts < 8) setTimeout(boot, 700);
+            function copyLink() {
+                if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                    showToast('Copy is not available in this browser.');
                     return;
                 }
 
-                const scene = new THREE.Scene();
-                const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-                camera.position.z = 80;
-
-                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: window.innerWidth > 768 });
-                renderer.setSize(window.innerWidth, window.innerHeight);
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-
-                const particleCount = window.innerWidth < 768 ? 90 : 260;
-                const geometry = new THREE.BufferGeometry();
-                const positions = new Float32Array(particleCount * 3);
-                const colors = new Float32Array(particleCount * 3);
-                const palette = [
-                    new THREE.Color(0x0c8de9),
-                    new THREE.Color(0x0ea5e9),
-                    new THREE.Color(0xa855f7),
-                    new THREE.Color(0x10b981),
-                ];
-
-                for (let i = 0; i < particleCount; i++) {
-                    positions[i * 3] = (Math.random() - 0.5) * 160;
-                    positions[i * 3 + 1] = (Math.random() - 0.5) * 160;
-                    positions[i * 3 + 2] = (Math.random() - 0.5) * 120;
-
-                    const color = palette[Math.floor(Math.random() * palette.length)];
-                    colors[i * 3] = color.r;
-                    colors[i * 3 + 1] = color.g;
-                    colors[i * 3 + 2] = color.b;
-                }
-
-                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-                const particles = new THREE.Points(geometry, new THREE.PointsMaterial({
-                    size: 2.2,
-                    vertexColors: true,
-                    transparent: true,
-                    opacity: 0.65,
-                    blending: THREE.AdditiveBlending,
-                }));
-                scene.add(particles);
-
-                const poly1 = new THREE.Mesh(
-                    new THREE.IcosahedronGeometry(22, 1),
-                    new THREE.MeshBasicMaterial({ color: 0x0c8de9, wireframe: true, transparent: true, opacity: 0.22 })
-                );
-                poly1.position.set(-35, 20, -25);
-                scene.add(poly1);
-
-                const poly2 = new THREE.Mesh(
-                    new THREE.DodecahedronGeometry(18, 0),
-                    new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true, transparent: true, opacity: 0.18 })
-                );
-                poly2.position.set(40, -25, -20);
-                scene.add(poly2);
-
-                window.addEventListener('resize', () => {
-                    camera.aspect = window.innerWidth / window.innerHeight;
-                    camera.updateProjectionMatrix();
-                    renderer.setSize(window.innerWidth, window.innerHeight);
-                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+                navigator.clipboard.writeText(window.location.href).then(function () {
+                    showToast('Profile link copied to clipboard.');
+                    if (copyLabel) {
+                        var original = copyLabel.textContent;
+                        copyLabel.textContent = 'Copied';
+                        window.setTimeout(function () {
+                            copyLabel.textContent = original;
+                        }, 1800);
+                    }
+                }).catch(function () {
+                    showToast('Could not copy the link. Please copy it from the address bar.');
                 });
-
-                let mouseX = 0;
-                let mouseY = 0;
-                let targetX = 0;
-                let targetY = 0;
-
-                window.addEventListener('mousemove', (event) => {
-                    mouseX = (event.clientX - window.innerWidth / 2) * 0.05;
-                    mouseY = (event.clientY - window.innerHeight / 2) * 0.05;
-                });
-
-                let isVisible = true;
-                document.addEventListener('visibilitychange', () => {
-                    isVisible = !document.hidden;
-                });
-
-                const clock = new THREE.Clock();
-
-                function animate() {
-                    requestAnimationFrame(animate);
-                    if (!isVisible) return;
-
-                    const delta = clock.getDelta();
-                    particles.rotation.y += delta * 0.04;
-                    particles.rotation.x += delta * 0.015;
-                    poly1.rotation.x += delta * 0.12;
-                    poly1.rotation.y += delta * 0.15;
-                    poly2.rotation.x -= delta * 0.1;
-                    poly2.rotation.y += delta * 0.18;
-
-                    targetX += (mouseX - targetX) * 0.03;
-                    targetY += (mouseY - targetY) * 0.03;
-                    camera.position.x = targetX * 0.3;
-                    camera.position.y = -targetY * 0.3;
-                    camera.lookAt(scene.position);
-
-                    renderer.render(scene, camera);
-                }
-
-                animate();
             }
 
-            boot();
+            var copyBtn = document.getElementById('vpCopyBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', copyLink);
+            }
+
+            var shareBtn = document.getElementById('vpShareBtn');
+            if (shareBtn) {
+                shareBtn.addEventListener('click', function () {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: memberName + ' | Edvora Tech Verified Member',
+                            text: 'View the verified Edvora Tech profile of ' + memberName + ' (' + memberRole + ').',
+                            url: window.location.href,
+                        }).catch(function () {
+                            /* User cancelled the share sheet */
+                        });
+                    } else {
+                        copyLink();
+                    }
+                });
+            }
         })();
     </script>
 </body>

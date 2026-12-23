@@ -54,12 +54,16 @@
 </head>
 
 <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-500 selection:text-white min-h-screen">
+    @include('components.page-loader')
+
     @inertia
 
-    {{-- Floating Ask AI Widget --}}
-    @if(!request()->is('ai-chat*', 'assistant*'))
-        @include('components.ai-chatbot')
-    @endif
+    {{-- Floating Ask AI Widget (authenticated users only) --}}
+    @auth
+        @if(!request()->is('ai-chat*', 'assistant*'))
+            @include('components.ai-chatbot')
+        @endif
+    @endauth
 </body>
 
 </html>

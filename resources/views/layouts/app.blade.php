@@ -145,6 +145,8 @@
 </head>
 
 <body class="edvora-theme {{ $isHomePage ? 'page-home' : '' }} {{ $isRtl ? 'rtl-layout' : '' }} @yield('body-class')" data-user-role="{{ Auth::check() ? Auth::user()->role : 'guest' }}" data-user-id="{{ Auth::check() ? Auth::id() : '' }}">
+    @include('components.page-loader')
+
     @if (!View::hasSection('hide_header'))
         @include('layouts.partials.header')
     @endif
@@ -163,10 +165,12 @@
     @include('components.banned-account-modal')
     @endauth
 
-    {{-- Floating Ask AI Widget (Enabled everywhere except the dedicated full-screen AI chat page) --}}
-    @if(!request()->is('ai-chat*', 'assistant*') && !View::hasSection('hide_ai_chatbot'))
-        @include('components.ai-chatbot')
-    @endif
+    {{-- Floating Ask AI Widget (authenticated users only, except on the full-screen AI chat page) --}}
+    @auth
+        @if(!request()->is('ai-chat*', 'assistant*') && !View::hasSection('hide_ai_chatbot'))
+            @include('components.ai-chatbot')
+        @endif
+    @endauth
 
     @stack('scripts')
 </body>

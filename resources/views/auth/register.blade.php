@@ -13,6 +13,8 @@
 </head>
 <body>
 
+@include('components.page-loader')
+
 <div class="bg-shapes">
     <div class="shape shape-1"></div>
     <div class="shape shape-2"></div>

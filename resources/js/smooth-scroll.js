@@ -238,6 +238,12 @@ function bindOverlayObserver() {
         attributeFilter: ['style', 'class'],
     });
 
+    // The global page loader locks scrolling via a class on <html>, which does
+    // not mutate <body>. Listen for its events so Lenis reliably stops while
+    // the loader is visible and restarts as soon as it unlocks.
+    window.addEventListener('edvora:loader-locked', sync);
+    window.addEventListener('edvora:loader-unlocked', sync);
+
     sync();
 }
 

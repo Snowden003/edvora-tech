@@ -339,55 +339,6 @@
             gap: 0.75rem;
         }
 
-        .guest-limit-card {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(239, 68, 68, 0.1));
-            border: 1px solid rgba(245, 158, 11, 0.25);
-            border-radius: 12px;
-            padding: 0.75rem;
-            font-size: 0.75rem;
-        }
-
-        .guest-limit-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: #f59e0b;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-        }
-
-        .guest-progress-bar {
-            height: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-bottom: 0.5rem;
-        }
-
-        .guest-progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #f59e0b, #ef4444);
-            border-radius: 999px;
-            transition: width 0.3s ease;
-        }
-
-        .guest-login-link {
-            display: block;
-            text-align: center;
-            padding: 0.35rem;
-            border-radius: 8px;
-            background: rgba(245, 158, 11, 0.2);
-            color: #f59e0b;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.72rem;
-            transition: background 0.2s;
-        }
-
-        .guest-login-link:hover {
-            background: rgba(245, 158, 11, 0.35);
-        }
-
         .user-profile-card {
             display: flex;
             align-items: center;
@@ -1026,6 +977,7 @@
     </style>
 </head>
 <body>
+    @include('components.page-loader')
     <div class="ambient-glow glow-1"></div>
     <div class="ambient-glow glow-2"></div>
 
@@ -1096,22 +1048,8 @@
                 <!-- Dynamically populated from localStorage -->
             </div>
 
-            <!-- Footer: User / Guest Info -->
+            <!-- Footer: User Info -->
             <div class="ai-sidebar-footer">
-                @if($isGuest)
-                <div class="guest-limit-card" id="guestLimitBox">
-                    <div class="guest-limit-header">
-                        <span><i class="bi bi-shield-exclamation me-1"></i> سهمیه مهمان</span>
-                        <span id="guestRemainingCount">{{ $guestRemaining }} از ۵ سوال</span>
-                    </div>
-                    <div class="guest-progress-bar">
-                        <div class="guest-progress-fill" id="guestProgressFill" style="width: {{ ($guestUsed / 5) * 100 }}%;"></div>
-                    </div>
-                    <a href="{{ route('login') }}" class="guest-login-link">
-                        <i class="bi bi-box-arrow-in-left me-1"></i> ورود برای چت نامحدود
-                    </a>
-                </div>
-                @else
                 <div class="user-profile-card">
                     <div class="user-avatar-wrap">
                         @if($user && $user->avatar)
@@ -1125,7 +1063,6 @@
                         <span><i class="bi bi-stars me-1"></i>اشتراک نامحدود</span>
                     </div>
                 </div>
-                @endif
             </div>
         </aside>
 
@@ -1244,8 +1181,6 @@
         'use strict';
 
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
-        const isGuest = {{ $isGuest ? 'true' : 'false' }};
-        let guestRemaining = {{ (int)$guestRemaining }};
 
         let currentTopic = 'all';
         let currentSessionId = 'session_' + Date.now();
@@ -1269,8 +1204,6 @@
         const closeSidebarBtn = document.getElementById('closeSidebarBtn');
         const aiSidebar = document.getElementById('aiSidebar');
         const sidebarOverlay = document.getElementById('sidebarOverlay');
-        const guestRemainingCount = document.getElementById('guestRemainingCount');
-        const guestProgressFill = document.getElementById('guestProgressFill');
 
         // Theme Setup
         function initTheme() {
@@ -1622,12 +1555,6 @@
 
                 const data = await response.json();
 
-                if (response.status === 429 || data.limit_reached) {
-                    appendMessageToDOM('ai', data.message || 'سقف ۵ سوال رایگان شما به پایان رسیده است. برای ادامه لطفاً وارد حساب خود شوید.', null, true);
-                    updateGuestRemaining(0);
-                    return;
-                }
-
                 if (!response.ok || !data.success) {
                     appendMessageToDOM('ai', data.message || 'متأسفانه در دریافت پاسخ خطایی رخ داد. لطفاً دوباره امتحان کنید.', null, true);
                     return;
@@ -1638,26 +1565,11 @@
                 currentMessages.push({ role: 'model', text: aiText, time: aiTime });
                 appendMessageToDOM('ai', aiText, aiTime, true);
 
-                if (typeof data.remaining !== 'undefined') {
-                    updateGuestRemaining(data.remaining);
-                }
-
                 saveCurrentSession();
 
             } catch (err) {
                 removeTypingIndicator();
                 appendMessageToDOM('ai', 'خطا در برقراری ارتباط با سرور. لطفاً اتصال اینترنت خود را بررسی نمایید.', null, true);
-            }
-        }
-
-        function updateGuestRemaining(rem) {
-            guestRemaining = rem;
-            if (guestRemainingCount) {
-                guestRemainingCount.textContent = `${rem} از ۵ سوال`;
-            }
-            if (guestProgressFill) {
-                const used = 5 - rem;
-                guestProgressFill.style.width = `${(used / 5) * 100}%`;
             }
         }
 

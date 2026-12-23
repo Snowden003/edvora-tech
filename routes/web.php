@@ -117,10 +117,12 @@ Route::get('/logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController
 // Contact Message
 Route::post('/contact', [ContactMessageController::class, 'store'])->name('contact.store');
 
-// AI Assistant (Full-page chat room & API)
-Route::get('/ai-chat', [\App\Http\Controllers\AiChatController::class, 'showPage'])->name('ai.chat.page');
-Route::get('/assistant', fn() => redirect()->route('ai.chat.page'))->name('assistant');
-Route::post('/ai-chat', \App\Http\Controllers\AiChatController::class)->name('ai.chat');
+// AI Assistant (authenticated users only)
+Route::middleware('auth')->group(function () {
+    Route::get('/ai-chat', [\App\Http\Controllers\AiChatController::class, 'showPage'])->name('ai.chat.page');
+    Route::get('/assistant', fn() => redirect()->route('ai.chat.page'))->name('assistant');
+    Route::post('/ai-chat', \App\Http\Controllers\AiChatController::class)->name('ai.chat');
+});
 
 // Books (public, no login required)
 Route::prefix('books')->name('books.')->group(function () {

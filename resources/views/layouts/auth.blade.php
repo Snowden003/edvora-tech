@@ -22,6 +22,8 @@
 </head>
 
 <body class="edvora-theme d-flex flex-column min-vh-100">
+    @include('components.page-loader')
+
     <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #0D0D0D 0%, #1F8FFF 100%);">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ route('home') }}">

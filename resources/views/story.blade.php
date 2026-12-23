@@ -7,8 +7,6 @@
 @endpush
 
 @section('content')
-    <x-company-preloader />
-
     @php
         $hero = $content['hero'] ?? [];
         $genesis = $content['genesis'] ?? [];

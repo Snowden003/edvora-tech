@@ -1,20 +1,3 @@
-@php
-    $isGuest = !auth()->check();
-    $guestRemaining = 5;
-    $guestUsed = 0;
-    if ($isGuest) {
-        $ip = request()->ip() ?: '127.0.0.1';
-        $ipKey = 'ai_chat_guest_ip_' . md5($ip);
-        $guestToken = request()->cookie('edvora_ai_token') ?? session()->get('edvora_ai_token');
-        $tokenKey = $guestToken ? ('ai_chat_guest_token_' . $guestToken) : null;
-        $ipCount = (int) \Illuminate\Support\Facades\Cache::get($ipKey, 0);
-        $tokenCount = $tokenKey ? (int) \Illuminate\Support\Facades\Cache::get($tokenKey, 0) : 0;
-        $sessionCount = (int) session()->get('ai_guest_question_count', 0);
-        $guestUsed = max($ipCount, $tokenCount, $sessionCount);
-        $guestRemaining = max(0, 5 - $guestUsed);
-    }
-@endphp
-
 {{-- Self-Contained Styles: Immune to Browser / Server Cache Issues --}}
 <style>
 /* Trigger Button */
@@ -179,23 +162,6 @@
 #edvoraAiWindow .control-btn:hover {
     color: #0f172a !important;
     background: #f1f5f9 !important;
-}
-
-/* Guest Bar */
-#edvoraAiWindow .guest-bar {
-    padding: 6px 18px !important;
-    background: #f8fafc !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    font-size: 0.75rem !important;
-    color: #64748b !important;
-}
-#edvoraAiWindow .guest-bar a {
-    color: #1f8fff !important;
-    text-decoration: none !important;
-    font-weight: 600 !important;
 }
 
 /* Messages Area */
@@ -504,12 +470,7 @@
 </button>
 
 {{-- Minimal Chat Window (Light Theme, Compact Floating Popup) --}}
-<div id="edvoraAiWindow" style="display: none !important;" aria-hidden="true"
-     data-is-guest="{{ $isGuest ? '1' : '0' }}"
-     data-guest-used="{{ $guestUsed }}"
-     data-guest-remaining="{{ $guestRemaining }}"
-     data-login-url="{{ route('login') }}"
-     data-register-url="{{ route('register') }}">
+<div id="edvoraAiWindow" style="display: none !important;" aria-hidden="true">
 
     {{-- Clean Light Header --}}
     <div class="edvora-ai-header" dir="{{ app()->getLocale() === 'fa' ? 'rtl' : 'ltr' }}">
@@ -535,14 +496,6 @@
             </button>
         </div>
     </div>
-
-    {{-- Guest Status Bar --}}
-    @if($isGuest)
-    <div class="guest-bar" id="edvoraAiGuestBar" dir="{{ app()->getLocale() === 'fa' ? 'rtl' : 'ltr' }}">
-        <span id="edvoraAiGuestInfo">{{ __('public.ai_guest_remaining', ['count' => $guestRemaining]) }}</span>
-        <a href="{{ route('login') }}" id="edvoraAiGuestLogin">{{ __('public.ai_login_short') }}</a>
-    </div>
-    @endif
 
     {{-- Messages Area --}}
     <div class="messages-area" id="edvoraAiMessages">
@@ -581,15 +534,8 @@
         var formEl     = document.getElementById('edvoraAiForm');
         var inputEl    = document.getElementById('edvoraAiInput');
         var sendBtn    = document.getElementById('edvoraAiSendBtn');
-        var guestBar   = document.getElementById('edvoraAiGuestBar');
-        var guestInfo  = document.getElementById('edvoraAiGuestInfo');
 
         if (!triggerBtn || !windowEl) return;
-
-        var isGuest = windowEl.getAttribute('data-is-guest') === '1';
-        var guestRemaining = parseInt(windowEl.getAttribute('data-guest-remaining') || '5', 10);
-        var loginUrl = windowEl.getAttribute('data-login-url') || '/login';
-        var registerUrl = windowEl.getAttribute('data-register-url') || '/register';
 
         var chatHistory = [];
 
@@ -748,46 +694,9 @@
             }
         }
 
-        function updateGuestBar() {
-            if (!isGuest || !guestBar || !guestInfo) return;
-            if (guestRemaining <= 0) {
-                guestInfo.textContent = @json(__('public.ai_guest_limit_reached'));
-            } else {
-                guestInfo.textContent = @json(__('public.ai_guest_remaining', ['count' => '__COUNT__'])).replace('__COUNT__', guestRemaining);
-            }
-        }
-
-        function showLimitModal(customMsg) {
-            var limitCard = document.createElement('div');
-            limitCard.className = 'msg-row is-bot';
-            limitCard.innerHTML =
-                '<div class="bot-avatar-tiny"><i class="bi bi-lock-fill" style="color: #f59e0b;"></i></div>' +
-                '<div class="bubble" dir="auto" style="background: #1e293b; border: 1px solid rgba(245, 158, 11, 0.4);">' +
-                '<strong style="color: #fbbf24; display: block; margin-bottom: 4px;"><i class="bi bi-shield-exclamation me-1"></i> سقف سوالات مهمان تمام شد (Guest Limit Reached)</strong>' +
-                '<p style="font-size: 0.84rem; color: #cbd5e1; margin-bottom: 10px;">' + escHtml(customMsg || 'شما به سقف ۵ سوال رایگان کاربر مهمان رسیده‌اید. برای ادامه نامحدود لطفاً وارد حساب خود شوید.') + '</p>' +
-                '<div style="display: flex; gap: 8px; flex-wrap: wrap;">' +
-                    '<a href="' + escHtml(loginUrl) + '" style="background: #1f8fff; color: #fff; padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; text-decoration: none; font-weight: 600;">ورود / Log in</a>' +
-                    '<a href="' + escHtml(registerUrl) + '" style="background: rgba(255,255,255,0.15); color: #fff; padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; text-decoration: none; font-weight: 600;">ثبت‌نام / Sign Up</a>' +
-                '</div>' +
-                '</div>';
-            messagesEl.appendChild(limitCard);
-            messagesEl.scrollTop = messagesEl.scrollHeight;
-
-            if (inputEl) {
-                inputEl.disabled = true;
-                inputEl.placeholder = @json(__('public.ai_limit_input_placeholder'));
-            }
-            if (sendBtn) sendBtn.disabled = true;
-        }
-
         function handleUserSend(text) {
             if (!text || text.trim() === '') return;
             text = text.trim();
-
-            if (isGuest && guestRemaining <= 0) {
-                showLimitModal();
-                return;
-            }
 
             if (inputEl) inputEl.value = '';
 
@@ -826,14 +735,6 @@
             .then(function (result) {
                 hideTypingIndicator();
                 var data = result.data;
-                var status = result.status;
-
-                if (status === 429 || (data && data.limit_reached)) {
-                    guestRemaining = 0;
-                    updateGuestBar();
-                    showLimitModal(data && data.message);
-                    return;
-                }
 
                 if (data && data.success) {
                     var responseMsg = (data.message && data.message.trim()) 
@@ -842,14 +743,6 @@
                     
                     appendBotMessage(responseMsg);
                     chatHistory.push({ role: 'model', text: responseMsg });
-
-                    if (isGuest && data.remaining !== undefined) {
-                        guestRemaining = data.remaining;
-                        updateGuestBar();
-                        if (guestRemaining <= 0) {
-                            showLimitModal();
-                        }
-                    }
                 } else {
                     var errorMsg = (data && data.message) ? data.message : (hasPersian ? 'متأسفانه در پردازش سوال خطایی رخ داد.' : 'Sorry, an error occurred while processing.');
                     appendBotMessage(errorMsg);
@@ -864,7 +757,7 @@
                 console.error('[EdvoraAI Error]', err);
             })
             .finally(function () {
-                if (sendBtn && (!isGuest || guestRemaining > 0)) {
+                if (sendBtn) {
                     sendBtn.disabled = false;
                 }
             });

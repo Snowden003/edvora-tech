@@ -1,9 +1,24 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { LanguageProvider } from '@/Context/LanguageContext';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Edvora Tech';
+
+let documentLoaded = document.readyState === 'complete';
+if (!documentLoaded) {
+    window.addEventListener('load', () => { documentLoaded = true; }, { once: true });
+}
+
+const showPageLoader = () => window.EdvoraPageLoader?.show();
+const hidePageLoader = () => {
+    if (documentLoaded) window.EdvoraPageLoader?.hide();
+};
+
+router.on('start', showPageLoader);
+router.on('finish', hidePageLoader);
+router.on('cancel', hidePageLoader);
+router.on('exception', hidePageLoader);
 
 createInertiaApp({
     title: (title) => title ? `${title} - ${appName}` : appName,
