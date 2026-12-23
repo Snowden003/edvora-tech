@@ -16,13 +16,9 @@ use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CourseChatController;
-use App\Http\Controllers\PwaController;
 use App\Models\Course;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
-
-// PWA Dedicated App Entry (For Google Play & Microsoft Store)
-Route::get('/app', [PwaController::class, 'index'])->name('pwa.app');
 
 // Home
 Route::get('/', [HomePageController::class, 'index'])->name('home');
@@ -494,36 +490,11 @@ Route::redirect('/admin-panel/students', '/admin/students');
 Route::redirect('/admin-panel/teachers', '/admin/teachers');
 Route::redirect('/admin-panel', '/admin/dashboard');
 
-// API Routes for events and PWA widgets
+// API Route for events
 Route::get('/api/events', [EventController::class, 'apiIndex'])->name('api.events.index');
-Route::get('/api/widget-data', function () {
-    return response()->json([
-        'title' => 'ادورا | Edvora Tech',
-        'subtitle' => 'سامانه آموزش و یادگیری آنلاین',
-        'status' => 'active',
-        'url' => url('/app'),
-    ]);
-})->name('api.widget-data');
 
 // Breeze Auth routes
 require __DIR__.'/auth.php';
-
-// Smart Fallback Route: Prevents 404 errors for PWA / Google Play & Microsoft Store compliance
-# Service Worker & Web Manifest - Serve directly from public folder (PWA compliance)
-Route::get('/sw.js', function () {
-    return response()->file(public_path('sw.js'))
-        ->header('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0')
-        ->header('Pragma', 'no-cache')
-        ->header('Expires', '0');
-});
-
-Route::get('/manifest.json', function () {
-    return response()->file(public_path('manifest.json'))
-        ->header('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0')
-        ->header('Pragma', 'no-cache')
-        ->header('Expires', '0')
-        ->header('Content-Type', 'application/manifest+json');
-});
 
 Route::fallback(function (\Illuminate\Http\Request $request) {
     $staticPath = public_path(ltrim($request->path(), '/'));
@@ -536,5 +507,5 @@ Route::fallback(function (\Illuminate\Http\Request $request) {
     if ($request->expectsJson()) {
         return response()->json(['message' => 'Resource not found.'], 404);
     }
-    return redirect()->route('pwa.app');
+    return redirect()->route('home');
 });

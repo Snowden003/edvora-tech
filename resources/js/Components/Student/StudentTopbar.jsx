@@ -21,8 +21,6 @@ import {
     Search
 } from 'lucide-react';
 
-import PwaInstallButton from '@/Components/PwaInstallButton';
-
 export default function StudentTopbar({ onToggleSidebar, title }) {
     const { auth, unreadNotificationsCount, studentNav } = usePage().props;
     const { lang, setLang, toggleLang, isRtl, t } = useLanguage();
@@ -86,9 +84,6 @@ export default function StudentTopbar({ onToggleSidebar, title }) {
 
                 {/* Right: Actions, 3D Pills & User Menu */}
                 <div className="flex items-center gap-3">
-                    {/* PWA Install Button for Chrome / Edge */}
-                    <PwaInstallButton variant="topbar" />
-
                     {/* 3D Streak & XP Pill */}
                     <div
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-extrabold text-xs shadow-xs nav-3d-button cursor-default"

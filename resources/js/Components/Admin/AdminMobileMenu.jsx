@@ -25,7 +25,6 @@ import {
     Star,
     ChevronLeft,
 } from 'lucide-react';
-import PwaInstallButton from '@/Components/PwaInstallButton';
 
 const OPEN_GROUPS_KEY = 'edvora:admin:mobile:open-sections';
 
@@ -290,9 +289,6 @@ export default function AdminMobileMenu({ isOpen, onClose }) {
                         <span>سایت</span>
                     </a>
                 </div>
-
-                {/* PWA Install Promotion Banner Card */}
-                <PwaInstallButton variant="card" />
 
                 {/* Navigation Sections (collapsible dropdowns) */}
                 {navSections.map((sec, idx) => {

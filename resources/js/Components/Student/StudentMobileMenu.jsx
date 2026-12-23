@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { useLanguage } from '@/Context/LanguageContext';
 import { useTheme } from '@/Context/ThemeContext';
-import PwaInstallButton from '@/Components/PwaInstallButton';
 import {
     X,
     LayoutDashboard,
@@ -108,9 +107,6 @@ export default function StudentMobileMenu({ isOpen, setIsOpen, onOpenSidebar }) 
                             <ChevronLeft size={16} className="opacity-70" />
                         </button>
                     )}
-
-                    {/* PWA Install Promotion Banner */}
-                    <PwaInstallButton variant="menu" />
 
                     {/* Quick Setting Pills */}
                     <div className="grid grid-cols-2 gap-2.5">

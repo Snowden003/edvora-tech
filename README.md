@@ -10,7 +10,6 @@ Edvora Tech is an online learning and teaching platform built with **Laravel 12*
 - Books library with in-browser viewing and downloads
 - Community leaderboard and scoring help
 - Contact form, referral links, sitemap, and SEO-friendly dynamic pages
-- Installable **PWA** (`/app`, service worker, web manifest) for Google Play / Microsoft Store packaging
 - English and Dari (`fa`) language switcher with RTL support
 
 ### Students
@@ -204,14 +203,12 @@ lang/
 └── fa/                    # Dari/Persian translations
 resources/
 ├── js/                    # Inertia + React admin/teacher/student pages & components
-└── views/                 # Blade views, layouts, emails, PDF templates, PWA entry
+└── views/                 # Blade views, layouts, emails, PDF templates
 routes/
 ├── web.php                # Web routes
 ├── auth.php               # Breeze auth routes
 └── channels.php           # Broadcast channel authorization
-public/
-├── manifest.json, sw.js   # PWA assets
-└── offline.html           # PWA offline fallback
+public/                    # Public web root and static assets
 tests/                     # PHPUnit unit and feature tests
 ```
 

@@ -18,7 +18,6 @@ import {
     Calendar,
     ArrowUpRight
 } from 'lucide-react';
-import PwaInstallButton from '@/Components/PwaInstallButton';
 import { useTheme } from '@/Context/ThemeContext';
 
 export default function Topbar({ onToggleSidebar }) {
@@ -84,9 +83,6 @@ export default function Topbar({ onToggleSidebar }) {
 
             {/* Right section: Actions & Profile */}
             <div className="flex items-center gap-2 sm:gap-3">
-                {/* PWA Install Button */}
-                <PwaInstallButton variant="topbar" />
-
                 <button
                     type="button"
                     onClick={toggleTheme}

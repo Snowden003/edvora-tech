@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import PwaInstallButton from '@/Components/PwaInstallButton';
 import TeacherAvatar from '@/Components/Teacher/TeacherAvatar';
 import {
     X,
@@ -88,9 +87,6 @@ export default function TeacherMobileMenu({ isOpen, setIsOpen }) {
 
                 {/* Scrollable Menu Body */}
                 <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 overscroll-contain">
-                    {/* PWA Install Promotion Banner */}
-                    <PwaInstallButton variant="menu" />
-
                     {/* Section 1: Teaching & Courses */}
                     <div>
                         <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2 mb-2">

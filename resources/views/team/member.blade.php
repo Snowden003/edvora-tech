@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <title>{{ $member->name }} | Verified Faculty Pass - Edvora Tech</title>
 
     <meta name="description" content="Official verified digital identity and faculty credentials for {{ $member->name }}, {{ $member->role_title }} at Edvora Tech.">

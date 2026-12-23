@@ -15,7 +15,6 @@ import {
     GraduationCap
 } from 'lucide-react';
 
-import PwaInstallButton from '@/Components/PwaInstallButton';
 import TeacherAvatar from '@/Components/Teacher/TeacherAvatar';
 
 export default function TeacherTopbar({ onToggleSidebar, title = 'داشبورد اساتید' }) {

@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>صفحه مورد نظر یافت نشد - ادورا | Edvora</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#4f46e5">
     <link href="{{ asset('assets/css/error-pages.css') }}" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,8 +33,8 @@
             </p>
             <div class="error-actions">
                 @php
-                    $targetUrl = auth()->check() ? auth()->user()->dashboardRoute() : route('pwa.app');
-                    $btnLabel = auth()->check() ? 'بازگشت به داشبورد' : 'ورود به اپلیکیشن ادورا';
+                    $targetUrl = auth()->check() ? auth()->user()->dashboardRoute() : route('home');
+                    $btnLabel = auth()->check() ? 'بازگشت به داشبورد' : 'بازگشت به صفحه اصلی';
                 @endphp
                 <a href="{{ $targetUrl }}" class="error-btn error-btn-primary">
                     <svg class="error-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -51,7 +50,7 @@
     </div>
 
     <script>
-        // Auto-redirect to prevent dead-ends in PWA and app stores
+        // Auto-redirect to prevent dead-ends
         setTimeout(function() {
             window.location.href = "{{ $targetUrl }}";
         }, 3500);
