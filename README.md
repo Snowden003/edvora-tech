@@ -182,16 +182,26 @@ php artisan reverb:start
 php artisan test
 ```
 
-Tests use an in-memory SQLite database and array-backed cache/session drivers (see `phpunit.xml`). The suite includes feature tests for authentication, public pages and localization, the teacher directory, and the scoring system.
+Tests use an in-memory SQLite database and array-backed cache/session drivers (see `phpunit.xml`). The suite includes feature tests for authentication, public pages and localization, the teacher directory, the scoring system, and the mobile API (`tests/Feature/Api`).
+
+## Mobile app API (Flutter)
+
+The Flutter app in `../application` talks to the Sanctum-powered API under `/api/v1` (102 routes): auth, student portal, teacher portal, public catalog, notifications, quizzes, live-class, and enrollment endpoints. See [`API.md`](API.md) for the full endpoint reference.
+
+- `routes/api.php` is registered in `bootstrap/app.php`; `EnsureJsonOnApiExceptions` keeps every API response JSON (including 401 and 422).
+- Tokens are issued by `POST /api/v1/auth/login` and sent as `Authorization: Bearer <token>`.
+- Run `php artisan migrate --force` on deploy to create the `personal_access_tokens` table if it does not exist yet.
+- Point the app at this backend with `--dart-define=API_BASE_URL=https://edvoratech.com/api/v1`; without it the app uses the local `127.0.0.1:8000` / Android-emulator `10.0.2.2:8000` defaults.
 
 ## Project structure
 
 ```text
 app/
 ├── Events/                # Broadcast events for course chat
-├── Http/Controllers/      # Public, student, teacher, admin, and auth controllers
-│   └── Admin/             # Admin panel controllers (Inertia/React pages)
-├── Http/Middleware/       # Role, teacher onboarding, locale, Inertia middleware
+├── Http/Controllers/      # Public, student, teacher, admin, auth, and API controllers
+│   ├── Admin/             # Admin panel controllers (Inertia/React pages)
+│   └── Api/V1/            # Flutter/mobile JSON API controllers
+├── Http/Middleware/       # Role, teacher onboarding, locale, Inertia, API JSON middleware
 ├── Models/                # Eloquent models (courses, quizzes, events, points, etc.)
 ├── Services/              # AI chat, Gemini, scoring, PDF invitation, QR services
 └── Support/               # Localization helpers
@@ -206,6 +216,7 @@ resources/
 └── views/                 # Blade views, layouts, emails, PDF templates
 routes/
 ├── web.php                # Web routes
+├── api.php                # Mobile app API (/api/v1, Sanctum)
 ├── auth.php               # Breeze auth routes
 └── channels.php           # Broadcast channel authorization
 public/                    # Public web root and static assets

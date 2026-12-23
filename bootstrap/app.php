@@ -38,6 +38,7 @@ if (!class_exists(\Inertia\Inertia::class)) {
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -58,6 +59,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'teacher.onboarded' => \App\Http\Middleware\EnsureTeacherOnboarded::class,
+        ]);
+
+        // API pipeline: Sanctum bearer tokens + always-JSON responses/errors.
+        $middleware->api(prepend: [
+            \App\Http\Middleware\EnsureJsonOnApiExceptions::class,
+            \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
