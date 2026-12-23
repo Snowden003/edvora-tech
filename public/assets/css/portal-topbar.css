@@ -1,0 +1,72 @@
+/* Shared topbar for Blade-based portal pages (teacher/student). */
+.portal-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 64px;
+    padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.portal-topbar-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #0f172a;
+}
+
+.portal-topbar-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 1.15rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.portal-topbar-toggle:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1f8fff;
+}
+
+@media (max-width: 991.98px) {
+    .portal-topbar {
+        padding: 0.625rem 1rem;
+    }
+
+    .portal-topbar-toggle {
+        display: inline-flex;
+    }
+}
+
+body.dark-mode .portal-topbar {
+    background: #0b1729;
+    border-bottom-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .portal-topbar-title {
+    color: #e2e8f0;
+}
+
+body.dark-mode .portal-topbar-toggle {
+    background: #12233d;
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+}

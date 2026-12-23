@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Edvora motion layer
+   Only state that cannot live in JS belongs here. Reveal/parallax starting
+   states are applied by GSAP so content stays visible without JS.
+   ========================================================================== */
+
+/* Avoid a flash of the hero before GSAP prepares its paused entrance.
+   The layout adds .motion-js and removes it after a short fallback. */
+.motion-js [data-motion-hero] [data-motion-hero-item] {
+    opacity: 0;
+}
+
+/* Media frames need a clipping context before their reveal animation. */
+[data-image-reveal] {
+    overflow: hidden;
+}
+
+/* Parallax only touches a handful of elements; isolate their layer. */
+[data-parallax] {
+    will-change: transform;
+}
+
+/* Thin progress line inside the floating navbar. */
+.navbar-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 0 0 20px 20px;
+    background: linear-gradient(90deg, #36a7f7, #8b5cf6);
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+}
+
+/* The bar is decorative; keep it out of the way when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+    .navbar-progress {
+        display: none;
+    }
+
+    [data-reveal],
+    [data-text-reveal],
+    [data-image-reveal],
+    [data-motion-hero-item] {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+    }
+
+    [data-parallax] {
+        will-change: auto;
+    }
+}

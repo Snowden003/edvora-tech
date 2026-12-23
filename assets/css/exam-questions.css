@@ -1,0 +1,476 @@
+/* Exam Questions Page */
+
+/* ══ Questions List Card (eq-*) ══════════════════════════════ */
+
+.eq-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,.07);
+    overflow: hidden;
+}
+
+.eq-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-bottom: none;
+}
+
+.eq-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.eq-header-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.eq-header-title {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+}
+
+.eq-header-sub {
+    font-size: .75rem;
+    color: rgba(255,255,255,.7);
+    margin-top: 1px;
+}
+
+.eq-points-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ── Table ── */
+.eq-table-wrap { overflow-x: auto; }
+
+.eq-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.eq-table thead tr {
+    background: #f8fafc;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.eq-table thead th {
+    padding: 10px 14px;
+    font-size: .75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+.eq-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background .15s;
+}
+.eq-table tbody tr:last-child { border-bottom: none; }
+.eq-table tbody tr:hover { background: #f8fafc; }
+
+.eq-table tbody td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    font-size: .88rem;
+    color: #1e293b;
+}
+
+.eq-q-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: #ede9fe;
+    color: #6d28d9;
+    border-radius: 50%;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.eq-q-text {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.eq-pts {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+/* badges */
+.eq-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.eq-badge-blue    { background: #dbeafe; color: #1d4ed8; }
+.eq-badge-green   { background: #dcfce7; color: #15803d; }
+.eq-badge-gray    { background: #f1f5f9; color: #475569; }
+.eq-badge-purple  { background: #ede9fe; color: #6d28d9; }
+
+/* ══ Fill in the Blank Form Styles ═══════════════════════════ */
+
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.option-label {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1F8FFF 0%, #6366f1 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.fib-help-box {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+    border-radius: 12px;
+    border: 1px solid #dbeafe;
+    margin-bottom: 16px;
+    font-size: 0.88rem;
+    color: #1e40af;
+}
+
+.fib-help-box i {
+    color: #1F8FFF;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.fib-help-box code {
+    background: #dbeafe;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #1d4ed8;
+}
+
+.blank-answer-row {
+    margin-bottom: 12px;
+}
+
+.blank-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+/* action buttons */
+.eq-actions { display: flex; gap: 6px; align-items: center; }
+
+.eq-action-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .82rem;
+    cursor: pointer;
+    transition: opacity .15s;
+}
+.eq-action-btn:hover { opacity: .8; }
+.eq-edit   { background: #eff6ff; color: #2563eb; }
+.eq-delete { background: #fef2f2; color: #dc2626; }
+
+/* empty */
+.eq-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #94a3b8;
+}
+.eq-empty i { font-size: 2.5rem; display: block; margin-bottom: .75rem; }
+.eq-empty p { font-size: .88rem; margin: 0; }
+
+/* ══ End eq-card ══════════════════════════════════════════════ */
+
+
+/* ── Add Question card header ── */
+.card-header.bg-primary {
+    background: linear-gradient(135deg, #1F8FFF, #4f46e5) !important;
+    border: none !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1rem 1.25rem !important;
+}
+
+/* ── Questions list card header ── */
+.card-header.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border: none !important;
+    border-radius: 12px 12px 0 0 !important;
+    padding: 1rem 1.25rem !important;
+}
+
+/* ── Rounded icon inside header ── */
+.card-header .rounded-circle {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.2) !important;
+    flex-shrink: 0;
+}
+
+/* ── Table tweaks ── */
+.table th {
+    border-top: none;
+    font-weight: 700;
+    font-size: .82rem;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: #f8fafc;
+    padding: 10px 14px;
+}
+
+.table td {
+    vertical-align: middle;
+    padding: 12px 14px;
+    font-size: .88rem;
+    color: #1e293b;
+    border-color: #f1f5f9;
+}
+
+.table tbody tr:hover { background: rgba(99,102,241,.04); }
+
+/* ── Action buttons in table ── */
+.btn-group .btn {
+    border-radius: 8px !important;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: .88rem;
+    margin: 0 2px;
+    border: none !important;
+}
+
+.btn-group .btn-outline-primary {
+    background: #eff6ff !important;
+    color: #2563eb !important;
+}
+.btn-group .btn-outline-primary:hover {
+    background: #dbeafe !important;
+    color: #1d4ed8 !important;
+}
+
+.btn-group .btn-outline-danger {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+}
+.btn-group .btn-outline-danger:hover {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+}
+
+/* ── Cards general ── */
+.card {
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+
+.card-body { padding: 1.4rem; }
+
+/* ── Add Question submit button ── */
+.btn-premium-solid {
+    background: linear-gradient(135deg, #1F8FFF, #6366f1) !important;
+    border: none !important;
+    color: #fff !important;
+    font-weight: 700;
+    border-radius: 10px !important;
+    padding: 11px 0 !important;
+    font-size: .9rem;
+    transition: opacity .2s;
+}
+.btn-premium-solid:hover { opacity: .88; color: #fff !important; }
+
+/* ── Form labels ── */
+.form-label.fw-semibold {
+    font-size: .84rem;
+    color: #475569;
+    font-weight: 700 !important;
+    margin-bottom: 6px;
+}
+
+/* ── Page title ── */
+.text-premium {
+    color: #1e293b;
+    font-size: 1.5rem;
+}
+
+/* ── Back btn ── */
+.btn-outline-secondary {
+    border-color: #e2e8f0 !important;
+    color: #64748b !important;
+    font-weight: 600;
+    border-radius: 10px !important;
+    font-size: .85rem;
+}
+.btn-outline-secondary:hover {
+    background: #f1f5f9 !important;
+    color: #1e293b !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* ── Publish button ── */
+.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    border: none !important;
+    font-weight: 700;
+    border-radius: 10px !important;
+    font-size: .85rem;
+}
+
+/* ══ Quiz Create Page Styles ════════════════════════════════ */
+
+.quiz-create-card {
+    border-radius: 20px !important;
+    overflow: hidden;
+}
+
+.quiz-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    border-left: 4px solid #1F8FFF;
+}
+
+.quiz-section-header i {
+    color: #1F8FFF;
+    font-size: 1.1rem;
+}
+
+.quiz-info-card {
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+}
+
+.quiz-guidelines {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.quiz-guidelines li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.quiz-tip-card {
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff 0%, #fefce8 100%);
+    border: 1px solid #fef9c3;
+}
+
+.question-type-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.q-type-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #fff;
+    border-radius: 10px;
+    font-size: 0.88rem;
+}
+
+.q-type-item i {
+    font-size: 1.2rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.q-type-item i.text-blue {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.q-type-item i.text-green {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.q-type-item i.text-purple {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.q-type-item i.text-gray {
+    background: #f1f5f9;
+    color: #475569;
+}

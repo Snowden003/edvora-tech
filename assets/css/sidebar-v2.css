@@ -1,0 +1,1122 @@
+/* ==========================================================================
+   Edvora Modern Sidebar v2 — Ultra-Clean, Responsive & High-Performance
+   ========================================================================== */
+
+:root {
+    --sb-width: 275px;
+    --sb-collapsed: 78px;
+    --sb-bg: #ffffff;
+    --sb-bg-glass: rgba(255, 255, 255, 0.96);
+    --sb-border: #e2e8f0;
+    --sb-border-subtle: #edf2f7;
+    --sb-text: #475569;
+    --sb-text-muted: #94a3b8;
+    --sb-text-dark: #0f172a;
+    --sb-primary: #1f8fff;
+    --sb-primary-light: #eff6ff;
+    --sb-primary-gradient: linear-gradient(135deg, #1f8fff 0%, #4f46e5 100%);
+    --sb-hover-bg: #f8fafc;
+    --sb-active-shadow: 0 6px 18px rgba(31, 143, 255, 0.22);
+    --sb-radius: 12px;
+    --sb-radius-sm: 8px;
+    --sb-transition: 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* Base Sidebar Container */
+aside#sidebar.edvora-sidebar {
+    width: var(--sb-width);
+    max-width: var(--sb-width);
+    min-width: var(--sb-width);
+    background: var(--sb-bg);
+    border-right: 1px solid var(--sb-border);
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 0.85rem 1.5rem 0.85rem;
+    transition: width var(--sb-transition), min-width var(--sb-transition), max-width var(--sb-transition), padding var(--sb-transition);
+    z-index: 900;
+    overflow-x: hidden;
+    overflow-y: auto;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+aside#sidebar.edvora-sidebar::-webkit-scrollbar {
+    width: 4px;
+}
+
+aside#sidebar.edvora-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+aside#sidebar.edvora-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+}
+
+aside#sidebar.edvora-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.6);
+}
+
+/* Sidebar Collapse Toggle Button */
+.edvora-sidebar .sidebar-collapse-toggle {
+    display: none !important;
+}
+
+.edvora-brand-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--sb-border-subtle);
+    margin-bottom: 0.75rem;
+}
+
+.sidebar-collapse-toggle-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid var(--sb-border);
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+    flex-shrink: 0;
+}
+
+.sidebar-collapse-toggle-btn:hover {
+    background: var(--sb-primary-light);
+    color: var(--sb-primary);
+    border-color: var(--sb-primary);
+    transform: scale(1.05);
+}
+
+aside#sidebar.edvora-sidebar.collapsed .sidebar-collapse-toggle-btn i {
+    transform: rotate(180deg);
+}
+
+[dir="rtl"] aside#sidebar.edvora-sidebar .sidebar-collapse-toggle-btn i,
+.rtl-layout aside#sidebar.edvora-sidebar .sidebar-collapse-toggle-btn i {
+    transform: rotate(0deg);
+}
+
+[dir="rtl"] aside#sidebar.edvora-sidebar.collapsed .sidebar-collapse-toggle-btn i,
+.rtl-layout aside#sidebar.edvora-sidebar.collapsed .sidebar-collapse-toggle-btn i {
+    transform: rotate(180deg);
+}
+
+/* Brand Header */
+.edvora-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.5rem 1.25rem 0.5rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--sb-border-subtle);
+    margin-bottom: 1rem;
+    transition: padding var(--sb-transition);
+}
+
+.edvora-brand-logo-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edvora-brand img {
+    height: 40px;
+    width: 40px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(31, 143, 255, 0.18);
+    transition: transform var(--sb-transition);
+}
+
+.edvora-brand:hover img {
+    transform: scale(1.05);
+}
+
+.edvora-brand-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: opacity var(--sb-transition);
+}
+
+.edvora-brand-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--sb-text-dark);
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.edvora-brand-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--sb-primary);
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+/* Nav Menu Structure */
+.edvora-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    flex: 1;
+}
+
+.edvora-nav-section-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--sb-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 0.85rem 0.75rem 0.35rem 0.75rem;
+    transition: opacity var(--sb-transition);
+}
+
+.edvora-nav-item {
+    position: relative;
+}
+
+/* Nav Links & Submenu Toggles */
+.edvora-nav-link,
+.edvora-submenu-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--sb-radius);
+    color: var(--sb-text);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    text-align: left;
+}
+
+.edvora-nav-link:hover,
+.edvora-submenu-toggle:hover {
+    background: var(--sb-hover-bg);
+    color: var(--sb-primary);
+    transform: translateX(2px);
+}
+
+.edvora-nav-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    color: var(--sb-primary);
+    background: rgba(31, 143, 255, 0.08);
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.edvora-nav-link:hover .edvora-nav-icon,
+.edvora-submenu-toggle:hover .edvora-nav-icon {
+    background: var(--sb-primary);
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+.edvora-nav-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity var(--sb-transition);
+}
+
+.edvora-chevron {
+    font-size: 0.75rem;
+    color: var(--sb-text-muted);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+}
+
+.edvora-nav-item.open>.edvora-submenu-toggle .edvora-chevron {
+    transform: rotate(180deg);
+}
+
+/* Active Nav State */
+.edvora-nav-link.active,
+.edvora-submenu-toggle.active {
+    background: var(--sb-primary-gradient);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: var(--sb-active-shadow);
+    transform: none;
+}
+
+.edvora-nav-link.active .edvora-nav-icon,
+.edvora-submenu-toggle.active .edvora-nav-icon {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.edvora-nav-link.active .edvora-chevron,
+.edvora-submenu-toggle.active .edvora-chevron {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* Badges */
+.edvora-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    flex-shrink: 0;
+    transition: opacity var(--sb-transition);
+}
+
+.edvora-badge-danger {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.edvora-badge-warning {
+    background: #f59e0b;
+    color: #ffffff;
+}
+
+.edvora-badge-info {
+    background: rgba(31, 143, 255, 0.12);
+    color: var(--sb-primary);
+}
+
+.edvora-nav-link.active .edvora-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   DROPDOWN / SUBMENU — My Courses Overhaul
+   ========================================================================== */
+
+.edvora-submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    position: relative;
+}
+
+.edvora-nav-item.open>.edvora-submenu {
+    max-height: 1200px;
+    padding: 0.4rem 0 0.5rem 0.5rem;
+    opacity: 1;
+}
+
+.edvora-submenu-inner {
+    border-left: 2px solid #e2e8f0;
+    padding-left: 0.6rem;
+    margin-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+/* Submenu Main Links (e.g. All Courses) */
+.edvora-sublink-all {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--sb-radius-sm);
+    color: var(--sb-text);
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    background: #f8fafc;
+    border: 1px solid var(--sb-border-subtle);
+    transition: all 0.2s ease;
+}
+
+.edvora-sublink-all:hover,
+.edvora-sublink-all.active {
+    background: var(--sb-primary-light);
+    color: var(--sb-primary);
+    border-color: #bfdbfe;
+}
+
+.edvora-sublink-all i {
+    font-size: 0.95rem;
+    margin-right: 0.4rem;
+    color: var(--sb-primary);
+}
+
+/* Individual Course Cards inside dropdown */
+.edvora-course-item {
+    background: #ffffff;
+    border: 1px solid var(--sb-border-subtle);
+    border-radius: var(--sb-radius-sm);
+    padding: 0.45rem 0.55rem;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.edvora-course-item:hover {
+    border-color: #cbd5e1;
+    background: #fbfcfe;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.edvora-course-item.active {
+    border-color: #93c5fd;
+    background: #f0f7ff;
+    box-shadow: 0 2px 10px rgba(31, 143, 255, 0.08);
+}
+
+.edvora-course-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.edvora-course-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--sb-text-dark);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    overflow: hidden;
+    flex: 1;
+    transition: color 0.15s ease;
+}
+
+.edvora-course-title:hover {
+    color: var(--sb-primary);
+}
+
+.edvora-course-icon {
+    font-size: 0.85rem;
+    color: var(--sb-primary);
+    flex-shrink: 0;
+}
+
+.edvora-course-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Course Action Buttons Row */
+.edvora-course-actions {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+}
+
+.edvora-action-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.28rem 0.35rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: #64748b;
+    background: #f1f5f9;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.edvora-action-btn i {
+    font-size: 0.75rem;
+}
+
+.edvora-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Detail Button Hover */
+.edvora-action-btn.action-view:hover,
+.edvora-action-btn.action-view.active {
+    color: #1f8fff;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+/* Chat Button Hover */
+.edvora-action-btn.action-chat:hover,
+.edvora-action-btn.action-chat.active {
+    color: #10b981;
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+/* Points / Scoring Button Hover */
+.edvora-action-btn.action-points:hover,
+.edvora-action-btn.action-points.active {
+    color: #f59e0b;
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+/* Course Tabs inside active course item in Sidebar */
+.edvora-course-tabs-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 6px;
+    margin-top: 4px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.edvora-sidebar-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #475569;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: all 0.15s ease;
+}
+
+.edvora-sidebar-tab-btn i {
+    font-size: 0.88rem;
+    color: #64748b;
+    width: 16px;
+    text-align: center;
+    transition: color 0.15s ease;
+}
+
+.edvora-sidebar-tab-btn:hover {
+    background: #eff6ff;
+    color: #1f8fff;
+}
+
+.edvora-sidebar-tab-btn:hover i {
+    color: #1f8fff;
+}
+
+.edvora-sidebar-tab-btn.active {
+    background: linear-gradient(135deg, #1f8fff, #0070e0);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(31, 143, 255, 0.25);
+}
+
+.edvora-sidebar-tab-btn.active i {
+    color: #ffffff;
+}
+
+/* Empty courses message */
+.edvora-submenu-empty {
+    padding: 0.6rem 0.5rem;
+    color: var(--sb-text-muted);
+    font-size: 0.78rem;
+    font-style: italic;
+    text-align: center;
+    background: #f8fafc;
+    border-radius: var(--sb-radius-sm);
+    border: 1px dashed var(--sb-border);
+}
+
+/* View all courses link */
+.edvora-view-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.5rem;
+    color: var(--sb-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--sb-radius-sm);
+    background: transparent;
+    transition: background 0.15s ease;
+}
+
+.edvora-view-all-link:hover {
+    background: var(--sb-primary-light);
+    color: var(--sb-primary);
+}
+
+/* Logout / Danger Action */
+.edvora-nav-link.danger {
+    color: #ef4444;
+}
+
+.edvora-nav-link.danger .edvora-nav-icon {
+    background: rgba(239, 68, 68, 0.08);
+    color: #ef4444;
+}
+
+.edvora-nav-link.danger:hover {
+    background: #fef2f2;
+    color: #ef4444;
+}
+
+.edvora-nav-link.danger:hover .edvora-nav-icon {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+/* Dividers */
+.edvora-divider {
+    border: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--sb-border), transparent);
+    margin: 0.5rem 0.5rem;
+}
+
+/* ==========================================================================
+   COLLAPSED SIDEBAR STATE
+   ========================================================================== */
+
+aside#sidebar.edvora-sidebar.collapsed {
+    width: var(--sb-collapsed);
+    min-width: var(--sb-collapsed);
+    max-width: var(--sb-collapsed);
+    padding: 1.25rem 0.5rem;
+}
+
+aside#sidebar.edvora-sidebar.collapsed .edvora-brand-info,
+aside#sidebar.edvora-sidebar.collapsed .edvora-nav-text,
+aside#sidebar.edvora-sidebar.collapsed .edvora-chevron,
+aside#sidebar.edvora-sidebar.collapsed .edvora-badge,
+aside#sidebar.edvora-sidebar.collapsed .edvora-nav-section-title,
+aside#sidebar.edvora-sidebar.collapsed .edvora-submenu {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+aside#sidebar.edvora-sidebar.collapsed .edvora-brand {
+    justify-content: center;
+    padding-bottom: 0.75rem;
+}
+
+aside#sidebar.edvora-sidebar.collapsed .edvora-nav-link,
+aside#sidebar.edvora-sidebar.collapsed .edvora-submenu-toggle {
+    justify-content: center;
+    padding: 0.65rem 0.4rem;
+    gap: 0;
+}
+
+aside#sidebar.edvora-sidebar.collapsed .edvora-nav-icon {
+    margin: 0 auto;
+}
+
+/* ==========================================================================
+   MOBILE & RESPONSIVE BEHAVIOR
+   ========================================================================== */
+
+.sidebar-mobile-toggle {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: var(--sb-primary-gradient);
+    color: #ffffff;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(31, 143, 255, 0.38);
+    cursor: pointer;
+    z-index: 1900;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-mobile-toggle:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 26px rgba(31, 143, 255, 0.5);
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    z-index: 1500;
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (max-width: 991.98px) {
+    aside#sidebar.edvora-sidebar {
+        position: fixed;
+        top: 0;
+        left: -300px;
+        bottom: 0;
+        width: 290px;
+        min-width: 290px;
+        max-width: 290px;
+        height: 100vh;
+        min-height: 100vh;
+        max-height: 100vh;
+        box-shadow: 8px 0 35px rgba(0, 0, 0, 0.15);
+        transition: left 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: 2000;
+        padding-top: 1.5rem;
+    }
+
+    aside#sidebar.edvora-sidebar.active {
+        left: 0;
+    }
+
+    aside#sidebar.edvora-sidebar.collapsed {
+        width: 290px;
+        min-width: 290px;
+        max-width: 290px;
+        padding: 1.5rem 0.85rem;
+    }
+
+    aside#sidebar.edvora-sidebar.collapsed .edvora-brand-info,
+    aside#sidebar.edvora-sidebar.collapsed .edvora-nav-text,
+    aside#sidebar.edvora-sidebar.collapsed .edvora-chevron,
+    aside#sidebar.edvora-sidebar.collapsed .edvora-badge,
+    aside#sidebar.edvora-sidebar.collapsed .edvora-nav-section-title {
+        opacity: 1;
+        pointer-events: auto;
+        position: static;
+        width: auto;
+        height: auto;
+    }
+
+    aside#sidebar.edvora-sidebar.collapsed .edvora-nav-link,
+    aside#sidebar.edvora-sidebar.collapsed .edvora-submenu-toggle {
+        justify-content: flex-start;
+        padding: 0.65rem 0.85rem;
+        gap: 0.75rem;
+    }
+
+    aside#sidebar.edvora-sidebar.collapsed .edvora-brand {
+        justify-content: flex-start;
+    }
+
+    aside#sidebar.edvora-sidebar.active~.sidebar-mobile-toggle,
+    body:has(aside#sidebar.edvora-sidebar.active) .sidebar-mobile-toggle,
+    body.sidebar-open .sidebar-mobile-toggle {
+        display: none !important;
+    }
+
+    body.sidebar-open {
+        overflow: hidden !important;
+    }
+}
+
+.sidebar-mobile-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: none;
+    color: #64748b;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s, color 0.2s;
+    z-index: 25;
+}
+
+.sidebar-mobile-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* ==========================================================================
+   USER PROFILE MINI WIDGET (SIDEBAR FOOTER)
+   ========================================================================== */
+.edvora-sidebar-user-card {
+    margin-top: auto;
+    padding: 0.7rem 0.8rem;
+    border-radius: var(--sb-radius);
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid var(--sb-border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    overflow: hidden;
+}
+
+.edvora-sidebar-user-card:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    box-shadow: 0 4px 14px rgba(31, 143, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+.edvora-user-avatar-wrap {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.edvora-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.edvora-user-status-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 2px solid #ffffff;
+}
+
+.edvora-user-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: opacity var(--sb-transition);
+}
+
+.edvora-user-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--sb-text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.edvora-user-role {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--sb-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.edvora-user-action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sb-text-muted);
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.edvora-sidebar-user-card:hover .edvora-user-action-btn {
+    color: var(--sb-primary);
+}
+
+aside#sidebar.edvora-sidebar.collapsed .edvora-sidebar-user-card {
+    justify-content: center;
+    padding: 0.5rem 0.25rem;
+    background: transparent;
+    border-color: transparent;
+    margin-top: auto;
+}
+
+aside#sidebar.edvora-sidebar.collapsed .edvora-user-details,
+aside#sidebar.edvora-sidebar.collapsed .edvora-user-action-btn {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   RTL Layout Styles for Edvora Sidebar (Persian / Dari)
+   ========================================================================== */
+[dir="rtl"] aside#sidebar.edvora-sidebar,
+.rtl-layout aside#sidebar.edvora-sidebar {
+    border-left: 1px solid var(--sb-border);
+    border-right: none;
+    box-shadow: -4px 0 24px rgba(15, 23, 42, 0.03);
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+[dir="rtl"] .edvora-sidebar .sidebar-collapse-toggle,
+.rtl-layout .edvora-sidebar .sidebar-collapse-toggle {
+    left: -13px;
+    right: auto;
+}
+
+[dir="rtl"] aside#sidebar.edvora-sidebar .sidebar-collapse-toggle i,
+.rtl-layout aside#sidebar.edvora-sidebar .sidebar-collapse-toggle i {
+    transform: rotate(180deg);
+}
+
+[dir="rtl"] aside#sidebar.edvora-sidebar.collapsed .sidebar-collapse-toggle i,
+.rtl-layout aside#sidebar.edvora-sidebar.collapsed .sidebar-collapse-toggle i {
+    transform: rotate(0deg);
+}
+
+[dir="rtl"] .edvora-nav-link,
+.rtl-layout .edvora-nav-link {
+    text-align: right;
+    flex-direction: row;
+}
+
+[dir="rtl"] .edvora-nav-icon,
+.rtl-layout .edvora-nav-icon {
+    margin-right: 0;
+    margin-left: 0.65rem;
+}
+
+[dir="rtl"] .edvora-submenu-toggle .edvora-chevron,
+.rtl-layout .edvora-submenu-toggle .edvora-chevron {
+    margin-right: auto;
+    margin-left: 0;
+}
+
+[dir="rtl"] .edvora-submenu,
+.rtl-layout .edvora-submenu {
+    padding-right: 1rem;
+    padding-left: 0;
+}
+
+[dir="rtl"] .edvora-badge,
+.rtl-layout .edvora-badge {
+    margin-right: auto;
+    margin-left: 0;
+}
+
+[dir="rtl"] .edvora-brand-badge i,
+.rtl-layout .edvora-brand-badge i {
+    margin-left: 0.35rem !important;
+    margin-right: 0 !important;
+}
+
+[dir="rtl"] .edvora-user-details,
+.rtl-layout .edvora-user-details {
+    text-align: right;
+}
+
+[dir="rtl"] .edvora-sidebar-user-card .edvora-user-action-btn,
+.rtl-layout .edvora-sidebar-user-card .edvora-user-action-btn {
+    margin-right: auto;
+    margin-left: 0;
+}
+
+[dir="rtl"] .edvora-course-actions,
+.rtl-layout .edvora-course-actions {
+    flex-direction: row;
+}
+
+[dir="rtl"] .edvora-course-tabs-menu,
+.rtl-layout .edvora-course-tabs-menu {
+    border-right: 2px solid #e2e8f0;
+    border-left: none;
+    padding-right: 0.5rem;
+    padding-left: 0;
+}
+
+[dir="rtl"] .edvora-sidebar-tab-btn,
+.rtl-layout .edvora-sidebar-tab-btn {
+    text-align: right;
+    justify-content: flex-start;
+}
+
+@media (max-width: 991.98px) {
+
+    [dir="rtl"] aside#sidebar.edvora-sidebar,
+    .rtl-layout aside#sidebar.edvora-sidebar {
+        left: auto;
+        right: -300px;
+        box-shadow: -8px 0 35px rgba(0, 0, 0, 0.15);
+        transition: right 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    [dir="rtl"] aside#sidebar.edvora-sidebar.active,
+    .rtl-layout aside#sidebar.edvora-sidebar.active {
+        left: auto;
+        right: 0;
+    }
+
+    [dir="rtl"] .sidebar-mobile-toggle,
+    .rtl-layout .sidebar-mobile-toggle {
+        left: auto;
+        right: 24px;
+    }
+}
+
+/* ===== Dark Mode for Unified Edvora Sidebar ===== */
+.dark aside#sidebar.edvora-sidebar,
+[data-theme="dark"] aside#sidebar.edvora-sidebar {
+    --sb-bg: #091326;
+    --sb-bg-glass: rgba(9, 19, 38, 0.95);
+    --sb-border: #16243f;
+    --sb-border-subtle: #121d33;
+    --sb-text: #94a3b8;
+    --sb-text-muted: #64748b;
+    --sb-text-dark: #f1f5f9;
+    --sb-hover-bg: rgba(30, 48, 80, 0.5);
+    --sb-primary-light: rgba(31, 143, 255, 0.15);
+    background: var(--sb-bg) !important;
+    border-color: var(--sb-border) !important;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.dark aside#sidebar.edvora-sidebar .edvora-sidebar-user-card,
+[data-theme="dark"] aside#sidebar.edvora-sidebar .edvora-sidebar-user-card {
+    background: rgba(14, 27, 54, 0.7);
+    border-color: #1e293b;
+}
+
+.dark aside#sidebar.edvora-sidebar .edvora-user-action-btn,
+[data-theme="dark"] aside#sidebar.edvora-sidebar .edvora-user-action-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+}
+
+.dark aside#sidebar.edvora-sidebar .edvora-user-action-btn:hover,
+[data-theme="dark"] aside#sidebar.edvora-sidebar .edvora-user-action-btn:hover {
+    background: rgba(31, 143, 255, 0.2);
+    color: #38bdf8;
+}
+
+.dark aside#sidebar.edvora-sidebar .sidebar-collapse-toggle,
+[data-theme="dark"] aside#sidebar.edvora-sidebar .sidebar-collapse-toggle {
+    background: #0d1a33;
+    border-color: #1e293b;
+    color: #94a3b8;
+}
+
+.dark aside#sidebar.edvora-sidebar .edvora-level-bar,
+[data-theme="dark"] aside#sidebar.edvora-sidebar .edvora-level-bar {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================================================
+   Desktop Fixed Sidebar Pinning & Content Offsetting
+   ========================================================================== */
+@media (min-width: 992px) {
+    aside#sidebar.edvora-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        height: 100vh !important;
+        overflow-y: auto !important;
+        z-index: 999 !important;
+    }
+
+    [dir="rtl"] aside#sidebar.edvora-sidebar,
+    .rtl-layout aside#sidebar.edvora-sidebar {
+        right: 0 !important;
+        left: auto !important;
+    }
+
+    html:not([dir="rtl"]) aside#sidebar.edvora-sidebar {
+        left: 0 !important;
+        right: auto !important;
+    }
+
+    /* Content offsets */
+    [dir="rtl"] .dashboard-wrapper>.main-content,
+    .rtl-layout .dashboard-wrapper>.main-content {
+        margin-right: var(--sb-width) !important;
+        transition: margin-right var(--sb-transition) !important;
+    }
+
+    [dir="rtl"] .dashboard-wrapper:has(aside#sidebar.edvora-sidebar.collapsed)>.main-content,
+    .rtl-layout .dashboard-wrapper:has(aside#sidebar.edvora-sidebar.collapsed)>.main-content {
+        margin-right: var(--sb-collapsed) !important;
+    }
+
+    html:not([dir="rtl"]) .dashboard-wrapper>.main-content {
+        margin-left: var(--sb-width) !important;
+        transition: margin-left var(--sb-transition) !important;
+    }
+
+    html:not([dir="rtl"]) .dashboard-wrapper:has(aside#sidebar.edvora-sidebar.collapsed)>.main-content {
+        margin-left: var(--sb-collapsed) !important;
+    }
+}
+
+/* ==========================================================================
+   Mobile Native App Experience: Hide top header & legacy close buttons
+   ========================================================================== */
+.sidebar-mobile-close {
+    display: none !important;
+}
+
+@media (max-width: 991.98px) {
+
+    /* Completely hide top header on mobile in dashboard views for native app look */
+    .dashboard-wrapper header.lg\:hidden,
+    body:has(.dashboard-wrapper) header.navbar,
+    body:has(.dashboard-wrapper) .edvora-header {
+        display: none !important;
+    }
+}

@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Edvora smooth scrolling
+   Lenis base styles are imported from the package in resources/js/smooth-scroll.js
+   ========================================================================== */
+
+/* Lenis should own the scroll behaviour while it is active. */
+html.lenis,
+html.lenis body {
+    scroll-behavior: auto !important;
+}
+
+/* Nested scroll areas must keep native momentum / overscroll. */
+html.lenis [data-lenis-prevent],
+html.lenis [data-lenis-prevent-wheel],
+html.lenis [data-lenis-prevent-touch] {
+    overscroll-behavior: contain;
+}
+
+/* Keep the browser from showing a second scrollbar while Lenis is stopped. */
+html.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+/* --------------------------------------------------------------------------
+   ScrollSmoother (opt-in)
+   Add data-smooth-scroller="smoother" to <html> and wrap the scrolling
+   content in #smooth-wrapper > #smooth-content. Fixed UI (header, modals,
+   chat widgets, sidebars) must stay OUTSIDE #smooth-content.
+   -------------------------------------------------------------------------- */
+#smooth-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#smooth-content {
+    width: 100%;
+    overflow: visible;
+    will-change: transform;
+}
+
+/* Reduced motion: leave scrolling fully native. */
+@media (prefers-reduced-motion: reduce) {
+    html.lenis,
+    html.lenis body {
+        scroll-behavior: auto !important;
+    }
+}
