@@ -8,6 +8,5 @@
 /storage/framework/sessions/*
 /storage/framework/views/*
 
-/graphify-out/
-
+/graphify-out
 *.log
