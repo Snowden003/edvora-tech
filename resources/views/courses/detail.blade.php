@@ -3,7 +3,13 @@
 @php
     $isRtl = \App\Support\PublicLocalization::isRtl();
     $courseUrl = route('courses.detail', $course->slug);
-    $courseImage = $course->thumbnail ? (Str::startsWith($course->thumbnail, 'http') ? $course->thumbnail : asset('storage/' . $course->thumbnail)) : 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=600&h=400&fit=crop';
+    $courseImage = $course->thumbnail ? (Str::startsWith($course->thumbnail, 'http') ? $course->thumbnail : asset('storage/' . $course->thumbnail)) : 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&w=1200&q=80';
+    if ($course->thumbnail && !Str::startsWith($course->thumbnail, 'http')) {
+        $localThumb = public_path('storage/' . ltrim($course->thumbnail, '/'));
+        if (is_file($localThumb)) {
+            $courseImage .= '?v=' . filemtime($localThumb);
+        }
+    }
     $courseDescription = (string) \Illuminate\Support\Str::of(strip_tags($course->description ?? ''))
         ->squish()
         ->limit(155, '');
@@ -92,14 +98,15 @@
 @endpush
 
 @push('styles')
-<link href="{{ asset('assets/css/course-detail-redesign.css') }}" rel="stylesheet" />
+<link rel="preload" as="image" href="{{ $courseImage }}" fetchpriority="high">
+<link href="{{ asset('assets/css/course-detail-redesign.css') }}?v={{ file_exists(public_path('assets/css/course-detail-redesign.css')) ? filemtime(public_path('assets/css/course-detail-redesign.css')) : time() }}" rel="stylesheet" />
 @endpush
 
 @section('content')
 
-    <!-- 1. Hero Section (Immersive & Dynamic) -->
+    <!-- 1. Hero Section -->
     <section class="course-detail-hero">
-        <div class="hero-pulse-grid"></div>
+        <div class="hero-aurora" aria-hidden="true"></div>
         <div class="container hero-content-wrapper">
             <div class="row align-items-center">
 
@@ -181,7 +188,7 @@
 
                     @if($refWelcome)
                         <div class="alert alert-info d-flex align-items-center gap-3 mb-4 rounded-4 border-0 text-white shadow-sm"
-                             style="background: linear-gradient(135deg, rgba(31,143,255,0.25), rgba(99,102,241,0.25)); backdrop-filter: blur(12px); border-inline-start: 4px solid #1F8FFF !important;">
+                             style="background: linear-gradient(135deg, rgba(31,143,255,0.18), rgba(99,102,241,0.18)); border: 1px solid rgba(125,211,252,0.24); border-inline-start: 4px solid #1F8FFF !important;">
                             <div class="d-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-25" style="width: 40px; height: 40px; flex-shrink: 0;">
                                 <i class="bi bi-person-check-fill fs-5 text-warning"></i>
                             </div>
@@ -194,7 +201,7 @@
 
                     <!-- Call to Action -->
                     @if($course->isEnrollmentClosed())
-                        <div class="alert alert-secondary d-flex align-items-center gap-2 mb-4 rounded-3 border-0 bg-secondary bg-opacity-25 text-white" role="alert" style="backdrop-filter: blur(10px);">
+                        <div class="alert alert-secondary d-flex align-items-center gap-2 mb-4 rounded-3 border-0 bg-secondary bg-opacity-25 text-white" role="alert">
                             <i class="bi bi-info-circle-fill fs-5 text-warning"></i>
                             <div>
                                 <strong class="text-warning">{{ __('public.enrollment_closed_prefix') }}</strong>
@@ -209,21 +216,6 @@
                                 @endif
                             </div>
                         </div>
-                    @else
-                        @auth
-                            @php
-                                $studentProfileComplete = auth()->user()->studentProfile?->is_complete ?? false;
-                            @endphp
-                            @if(!$isEnrolled && !$studentProfileComplete)
-                                <div class="alert alert-warning d-flex align-items-center gap-2 mb-4 rounded-3 border-0 bg-warning bg-opacity-25 text-white" role="alert" style="backdrop-filter: blur(10px);">
-                                    <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
-                                    <div>
-                                        <strong class="text-warning">{{ __('public.profile_incomplete_title') }}</strong>
-                                        {!! __('public.profile_incomplete_html', ['url' => route('student.profile-details')]) !!}
-                                    </div>
-                                </div>
-                            @endif
-                        @endauth
                     @endif
 
                     <div class="hero-actions d-flex gap-3 flex-wrap">
@@ -268,11 +260,61 @@
                     </div>
                 </div>
 
-                <!-- Hero Image -->
+                <!-- Hero Cover Showcase -->
                 <div class="col-lg-5">
-                    <div class="hero-thumbnail-wrapper">
-                        <img src="{{ $courseImage }}" alt="{{ $course->title }}">
-                    </div>
+                    <figure class="course-cover-showcase">
+                        <div class="cover-frame">
+                            <img src="{{ $courseImage }}"
+                                 alt="{{ $course->title }}"
+                                 width="960"
+                                 height="540"
+                                 fetchpriority="high"
+                                 decoding="async">
+
+                            <div class="cover-scrim" aria-hidden="true"></div>
+
+                            <div class="cover-topline">
+                                <span class="cover-chip">
+                                    <i class="bi bi-tag-fill" aria-hidden="true"></i>
+                                    <span class="cover-chip-text">{{ $courseCategoryText }}</span>
+                                </span>
+                                @if($course->rating > 0)
+                                    <span class="cover-chip cover-chip--rating">
+                                        <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                        <span>{{ number_format($course->rating, 1) }}</span>
+                                    </span>
+                                @endif
+                            </div>
+
+                            <figcaption class="cover-caption">
+                                <div class="cover-caption-text">
+                                    <span class="cover-caption-label">{{ __('public.your_instructor') }}</span>
+                                    <span class="cover-caption-value">{{ $course->teacher?->name ?: __('public.edvora_instructor') }}</span>
+                                </div>
+                                <a href="#curriculum"
+                                   class="cover-play"
+                                   aria-label="{{ __('public.course_curriculum') }}"
+                                   title="{{ __('public.course_curriculum') }}">
+                                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                                </a>
+                            </figcaption>
+                        </div>
+
+                        <div class="cover-meta" role="group" aria-label="{{ __('public.course_overview') }}">
+                            <div class="cover-meta-item">
+                                <span class="cover-meta-value">{{ number_format($course->enrolled_count) }}</span>
+                                <span class="cover-meta-label">{{ __('public.stat_students') }}</span>
+                            </div>
+                            <div class="cover-meta-item">
+                                <span class="cover-meta-value">{{ $lessons->count() }}</span>
+                                <span class="cover-meta-label">{{ __('public.lessons') }}</span>
+                            </div>
+                            <div class="cover-meta-item">
+                                <span class="cover-meta-value">{{ __('public.hours_short', ['hours' => $course->duration_hours]) }}</span>
+                                <span class="cover-meta-label">{{ __('public.duration') }}</span>
+                            </div>
+                        </div>
+                    </figure>
                 </div>
 
             </div>
@@ -373,7 +415,7 @@
                     </section>
 
                     <!-- Curriculum -->
-                    <section class="mb-5">
+                    <section class="mb-5" id="curriculum">
                         <h2 class="section-title"><i class="bi bi-journal-code"></i> {{ __('public.course_curriculum') }}</h2>
                         @php
                             $totalDuration = $lessons->sum('duration_minutes');
@@ -480,7 +522,8 @@
                             <h4 class="fw-bold mb-4" style="color: #0f172a;">{{ __('public.your_instructor') }}</h4>
                             <div class="instructor-avatar-wrap">
                                 <img src="{{ $course->teacher && $course->teacher->avatar ? (str_starts_with($course->teacher->avatar, 'http') ? $course->teacher->avatar : asset('storage/' . $course->teacher->avatar)) : 'https://ui-avatars.com/api/?name=' . urlencode(($course->teacher && $course->teacher->name) ? $course->teacher->name : 'Instructor') . '&size=200&background=random' }}"
-                                    alt="{{ ($course->teacher && $course->teacher->name) ? $course->teacher->name : __('public.instructor') }}">
+                                    alt="{{ ($course->teacher && $course->teacher->name) ? $course->teacher->name : __('public.instructor') }}"
+                                    width="104" height="104" decoding="async" referrerpolicy="no-referrer">
                             </div>
                             <h3 class="instructor-name">{{ ($course->teacher && $course->teacher->name) ? $course->teacher->name : __('public.edvora_instructor') }}</h3>
                             <div class="instructor-title">{{ ($course->teacher && $course->teacher->department) ? \App\Support\PublicLocalization::categoryName($course->teacher->department) : ($course->category ? $courseCategoryText : __('public.subject_expert')) }}</div>
@@ -547,8 +590,9 @@
                             <div class="d-flex flex-column gap-3">
                                 @foreach($related as $rel)
                                 <a href="{{ route('courses.detail', $rel->slug) }}" class="related-course-item">
-                                    <img src="{{ $rel->thumbnail ? asset('storage/' . $rel->thumbnail) : 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=80&h=60&fit=crop' }}"
-                                         alt="{{ $rel->title }}" class="related-thumb">
+                                    <img src="{{ $rel->thumbnail ? asset('storage/' . $rel->thumbnail) : 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=152&h=116&fit=crop' }}"
+                                         alt="{{ $rel->title }}" class="related-thumb"
+                                         width="76" height="58" loading="lazy" decoding="async">
                                     <div class="related-info">
                                         <h6 class="related-title">{{ $rel->title }}</h6>
                                         <span class="related-meta"><i class="bi bi-people-fill me-1"></i>{{ __('public.students_count_lower', ['count' => number_format($rel->enrolled_count)]) }}</span>
@@ -569,5 +613,5 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('assets/js/course-detail.js') }}"></script>
+<script src="{{ asset('assets/js/course-detail.js') }}?v={{ file_exists(public_path('assets/js/course-detail.js')) ? filemtime(public_path('assets/js/course-detail.js')) : time() }}"></script>
 @endpush

@@ -24,16 +24,6 @@ class EnrollmentRequestController extends Controller
     {
         $user = Auth::user();
 
-        // Check if student profile is complete
-        $profile = $user->studentProfile;
-        if (!$profile || !$profile->is_complete) {
-            return response()->json([
-                'status'  => 'profile_incomplete',
-                'message' => 'You must complete your profile details before enrolling in a course.',
-                'redirect' => route('student.profile-details'),
-            ], 403);
-        }
-
         // Check if enrollment is closed (5 days after start, manually closed, completed, or full)
         if ($course->isEnrollmentClosed()) {
             return response()->json([

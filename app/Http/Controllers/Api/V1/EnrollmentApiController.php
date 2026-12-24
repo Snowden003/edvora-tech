@@ -28,13 +28,6 @@ class EnrollmentApiController extends ApiController
         $user = $request->user();
 
         // Mirror the web EnrollmentController business rules.
-        $profile = $user->studentProfile()->first();
-        if (! $profile || ! $profile->is_complete) {
-            return $this->fail('You must complete your profile details before enrolling in a course.', 403, [
-                'profile' => ['profile_incomplete'],
-            ]);
-        }
-
         if ($courseModel->isEnrollmentClosed()) {
             return $this->fail('Enrollment for this course is closed.', 422, [
                 'course' => ['enrollment_closed'],

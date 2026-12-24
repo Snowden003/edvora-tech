@@ -410,6 +410,7 @@ return [
     'curriculum_coming_soon' => 'Curriculum Coming Soon',
     'curriculum_preparing' => 'The instructor is still preparing the lessons for this course.',
     'lessons_count' => ':count Lessons',
+    'lessons' => 'Lessons',
     'total_length_hm' => ':hours h :minutes m Total Length',
     'minutes_short' => ':minutes m',
     'no_additional_description' => 'No additional description provided.',

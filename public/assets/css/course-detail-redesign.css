@@ -1,151 +1,183 @@
 /* ==========================================================
-   Course Detail Page - Modern Redesign
+   Course Detail Page
+   Design: image-led hero showcase + quiet content surface.
+   Performance rules for this file:
+   - no backdrop-filter (forces the compositor to re-blur every frame)
+   - no infinite animations on large surfaces
+   - gradients are painted once on a contained element, never 100vw circles
+   - every image reserves its box (aspect-ratio) to avoid layout shift
 ========================================================== */
 
-/* ===== 1. Hero Section (Immersive & Dynamic) ===== */
+/* ===== 1. Hero Section ===== */
 .course-detail-hero {
     position: relative;
-    padding: 6rem 0 5rem;
-    background: #0B1120;
+    padding: 7rem 0 5rem;
+    background: #0b1120;
     overflow: hidden;
     color: #ffffff;
+    isolation: isolate;
 }
 
-/* Background Gradients & Pulse */
-.course-detail-hero::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    right: -20%;
-    width: 100vw;
-    height: 100vw;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 60%);
-    pointer-events: none;
-}
-
-.course-detail-hero::after {
-    content: '';
-    position: absolute;
-    bottom: -30%;
-    left: -10%;
-    width: 80vw;
-    height: 80vw;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(31, 143, 255, 0.1) 0%, transparent 50%);
-    pointer-events: none;
-}
-
-.hero-pulse-grid {
+/* Single painted aurora layer instead of two 100vw blurred circles. */
+.hero-aurora {
     position: absolute;
     inset: 0;
-    opacity: 0.15;
-    background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-    background-size: 30px 30px;
-    z-index: 1;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(58rem 32rem at 82% 12%, rgba(16, 185, 129, 0.16), transparent 62%),
+        radial-gradient(46rem 30rem at 8% 88%, rgba(31, 143, 255, 0.16), transparent 60%);
+}
+
+.hero-aurora::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
 }
 
 .hero-content-wrapper {
     position: relative;
-    z-index: 10;
+    z-index: 1;
 }
 
 /* Badges */
 .hero-badges .badge {
-    padding: 0.5rem 1rem;
-    font-size: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    border-radius: 0.5rem;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0.55rem;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
 }
 
 .hero-badges .badge.badge-category {
     color: #facc15;
-    border-color: rgba(250, 204, 21, 0.3);
+    border-color: rgba(250, 204, 21, 0.32);
+    background: rgba(250, 204, 21, 0.08);
 }
 
 .hero-badges .badge.badge-featured-vip {
     color: #ffffff;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.4) 0%, rgba(217, 119, 6, 0.5) 100%);
-    border: 1px solid rgba(251, 191, 36, 0.6);
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.32) 0%, rgba(217, 119, 6, 0.42) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.5);
 }
 
-/* Title & Description */
+.hero-badges .badge.bg-success {
+    color: #6ee7b7 !important;
+    background: rgba(16, 185, 129, 0.14) !important;
+    border: 1px solid rgba(16, 185, 129, 0.34) !important;
+}
+
+.hero-badges .badge.bg-info {
+    color: #7dd3fc !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    border: 1px solid rgba(56, 189, 248, 0.34) !important;
+}
+
+.hero-badges .badge.bg-warning {
+    color: #fcd34d !important;
+    background: rgba(250, 204, 21, 0.14) !important;
+    border: 1px solid rgba(250, 204, 21, 0.34) !important;
+}
+
+.hero-badges .badge.bg-secondary {
+    color: #cbd5e1 !important;
+    background: rgba(148, 163, 184, 0.14) !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+}
+
+/* Title & description */
 .hero-title {
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-size: clamp(2.1rem, 4.4vw, 3.6rem);
     font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    margin-bottom: 1.5rem;
-    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.15rem;
+    text-wrap: balance;
+    color: #f8fafc;
 }
 
 .hero-desc {
-    font-size: 1.125rem;
-    font-weight: 500;
-    color: #9ca3af;
-    line-height: 1.7;
-    margin-bottom: 2.5rem;
-    max-width: 90%;
+    font-size: 1.02rem;
+    font-weight: 400;
+    color: #a8b3c4;
+    line-height: 1.72;
+    margin-bottom: 2rem;
+    max-width: 40rem;
+    text-wrap: pretty;
 }
 
-/* Stats Glass Pills */
+/* Stats */
 .hero-stats-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 2.5rem;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
 }
 
 .stat-pill {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1.25rem;
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(12px);
+    gap: 0.7rem;
+    padding: 0.65rem 1rem;
+    background: rgba(15, 23, 42, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 1rem;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    border-radius: 0.9rem;
 }
 
 .stat-pill i {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     color: #38bdf8;
 }
 
 .stat-pill-content {
     display: flex;
     flex-direction: column;
+    line-height: 1.15;
 }
 
 .stat-pill-val {
-    font-size: 1.1rem;
+    font-size: 1.02rem;
     font-weight: 800;
-    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
 }
 
 .stat-pill-label {
-    font-size: 0.7rem;
-    font-weight: 600;
+    font-size: 0.66rem;
+    font-weight: 700;
     color: #94a3b8;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
 }
 
 /* Actions */
+/* The global marketing stylesheet hides .hero-actions until a delayed
+   entrance animation finishes. The course page needs its CTA immediately. */
+.hero-actions {
+    opacity: 1;
+    transform: none;
+    animation: none;
+}
+
 .hero-actions .btn {
-    padding: 1rem 2rem;
-    font-size: 1rem;
+    padding: 0.9rem 1.7rem;
+    font-size: 0.95rem;
     font-weight: 800;
-    border-radius: 1rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0.9rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+        color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -155,80 +187,293 @@
     background: #ffffff;
     color: #0f172a;
     border: none;
-    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
 }
 
-.btn-enroll-primary:hover {
+.btn-enroll-primary:hover,
+.btn-enroll-primary:focus-visible {
     background: #facc15;
     color: #0f172a;
-    transform: translateY(-3px);
-    box-shadow: 0 15px 40px rgba(250, 204, 21, 0.4);
+    transform: translateY(-2px);
 }
 
 .btn-wishlist-glass {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.btn-wishlist-glass:hover {
-    background: rgba(255, 255, 255, 0.2);
+.btn-wishlist-glass:hover,
+.btn-wishlist-glass:focus-visible {
+    background: rgba(255, 255, 255, 0.16);
     color: #ffffff;
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: #f43f5e;
 }
+
 .btn-wishlist-glass.is-wishlisted {
-    background: rgba(244, 63, 94, 0.2);
+    background: rgba(244, 63, 94, 0.18);
     border-color: rgba(244, 63, 94, 0.5);
-    color: #f43f5e;
+    color: #fda4af;
 }
 
-/* Thumbnail */
+/* ===== 2. Cover Showcase ===== */
+.course-cover-showcase {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    padding-top: 6px;
+}
+
+/* Offset gradient panel behind the cover adds depth without blur or motion. */
+.course-cover-showcase::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: 1.35rem 0.85rem 1.15rem;
+    border-radius: 1.7rem;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.55) 0%, rgba(16, 185, 129, 0.28) 48%, rgba(129, 140, 248, 0.48) 100%);
+    opacity: 0.75;
+    transform: rotate(2.4deg);
+    pointer-events: none;
+}
+
+.cover-frame {
+    position: relative;
+    z-index: 1;
+    border-radius: 1.6rem;
+    overflow: hidden;
+    isolation: isolate;
+    background: #0b1224;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 26px 60px -28px rgba(2, 6, 23, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    aspect-ratio: 16 / 9;
+    transform: rotate(-1.4deg);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.course-cover-showcase:hover .cover-frame {
+    transform: rotate(0deg) translateY(-4px);
+}
+
+.cover-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* Solid scrim, not a blur: keeps text readable with zero compositing cost. */
+.cover-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(3, 7, 18, 0.88) 0%, rgba(3, 7, 18, 0.15) 46%, transparent 72%);
+}
+
+.cover-topline {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    right: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    z-index: 2;
+}
+
+.cover-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 68%;
+    padding: 0.34rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #e6edf7;
+    background: rgba(8, 14, 28, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.cover-chip-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cover-chip--rating {
+    flex-shrink: 0;
+    max-width: none;
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.4);
+    font-variant-numeric: tabular-nums;
+}
+
+.cover-caption {
+    position: absolute;
+    left: 1.15rem;
+    right: 1.15rem;
+    bottom: 1.05rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.cover-caption-text {
+    min-width: 0;
+}
+
+.cover-caption-label {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    display: block;
+    margin-bottom: 0.15rem;
+}
+
+.cover-caption-value {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    display: block;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cover-play {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #04121f;
+    background: #7dd3fc;
+    font-size: 1.15rem;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.cover-play:hover,
+.cover-play:focus-visible {
+    background: #facc15;
+    color: #0f172a;
+    transform: translateY(-1px);
+}
+
+.cover-play:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* Meta strip under the cover: solid surface, no glass. */
+.cover-meta {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.78rem 0.9rem;
+    border-radius: 1rem;
+    background: rgba(11, 18, 36, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cover-meta-item {
+    min-width: 0;
+    text-align: center;
+}
+
+.cover-meta-item + .cover-meta-item {
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cover-meta-value {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+}
+
+.cover-meta-label {
+    display: block;
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #8b98ab;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Legacy hook kept so older markup elsewhere still renders sanely. */
 .hero-thumbnail-wrapper {
     position: relative;
     border-radius: 1.5rem;
     overflow: hidden;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    animation: float 6s ease-in-out infinite;
+    box-shadow: 0 25px 60px -30px rgba(0, 0, 0, 0.7);
+    aspect-ratio: 16 / 9;
 }
+
 .hero-thumbnail-wrapper img {
     width: 100%;
-    height: auto;
+    height: 100%;
     display: block;
     object-fit: cover;
 }
 
-/* ===== 2. Main Content ===== */
+/* ===== 3. Main Content ===== */
 .detail-main-bg {
     background-color: #f8fafc;
 }
 
 .section-title {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     font-weight: 800;
     color: #0f172a;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-}
-.section-title i {
-    color: #38bdf8;
+    gap: 0.65rem;
+    text-wrap: balance;
 }
 
-/* Detail Cards */
+#curriculum {
+    scroll-margin-top: 6.5rem;
+}
+
+.section-title i {
+    color: #0284c7;
+    font-size: 1.25rem;
+}
+
 .content-card {
     background: #ffffff;
-    border-radius: 1.5rem;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-    padding: 2.5rem;
+    border-radius: 1.35rem;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    padding: 2.25rem;
 }
 
 .overview-text {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     line-height: 1.8;
     color: #475569;
 }
@@ -237,11 +482,11 @@
     margin-bottom: 0;
 }
 
-/* Features Grid */
+/* Features grid */
 .course-features-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
+    gap: 1.4rem;
     margin-top: 2rem;
     padding-top: 2rem;
     border-top: 1px solid #f1f5f9;
@@ -250,96 +495,99 @@
 .feature-item {
     display: flex;
     align-items: flex-start;
-    gap: 1rem;
+    gap: 0.9rem;
+    min-width: 0;
 }
 
 .feature-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 0.75rem;
-    background: #f0f9ff;
+    width: 38px;
+    height: 38px;
+    border-radius: 0.7rem;
+    background: #eff6ff;
     color: #0284c7;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     flex-shrink: 0;
 }
 
 .feature-text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .feature-text-label {
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     color: #64748b;
     text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .feature-text-val {
-    font-size: 1rem;
+    font-size: 0.97rem;
     font-weight: 700;
     color: #0f172a;
+    overflow-wrap: anywhere;
 }
 
-/* What You'll Learn */
+/* What you'll learn */
 .learning-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1rem;
+    gap: 0.85rem;
 }
 
 .learning-item {
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem;
+    gap: 0.7rem;
+    padding: 0.95rem 1rem;
     background: #f8fafc;
-    border-radius: 0.75rem;
+    border-radius: 0.7rem;
     border: 1px solid #f1f5f9;
 }
 
 .learning-item i {
     color: #10b981;
-    font-size: 1.25rem;
-    margin-top: -2px;
+    font-size: 1.15rem;
+    margin-top: -1px;
+    flex-shrink: 0;
 }
 
 .learning-item span {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 500;
     color: #334155;
     line-height: 1.5;
 }
 
-/* Curriculum Accordion Modern */
+/* Curriculum accordion */
 .curriculum-accordion {
     border: none;
 }
 
 .curriculum-item {
     border: 1px solid #e2e8f0;
-    border-radius: 1rem !important;
-    margin-bottom: 1rem;
+    border-radius: 0.9rem !important;
+    margin-bottom: 0.75rem;
     background: #fff;
     overflow: hidden;
-    transition: all 0.3s ease;
 }
 
 .curriculum-item:hover {
     border-color: #cbd5e1;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
 }
 
 .curriculum-item .accordion-button {
     background: transparent !important;
     box-shadow: none !important;
-    padding: 1.25rem 1.5rem;
+    padding: 1.1rem 1.3rem;
     font-weight: 700;
     color: #0f172a;
-    gap: 1rem;
+    gap: 0.9rem;
 }
 
 .curriculum-item .accordion-button:not(.collapsed) {
@@ -347,16 +595,23 @@
     border-bottom: 1px solid #f1f5f9;
 }
 
+.curriculum-item .accordion-button:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: -2px;
+}
+
 .curriculum-icon {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     background: #f1f5f9;
     color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
 }
 
 .curriculum-item .accordion-button:not(.collapsed) .curriculum-icon {
@@ -366,32 +621,33 @@
 
 .lesson-meta {
     margin-left: auto;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: #64748b;
     display: flex;
     align-items: center;
     gap: 1rem;
+    white-space: nowrap;
 }
 
 .curriculum-item .accordion-body {
-    padding: 1.5rem;
+    padding: 1.25rem 1.4rem;
     background: #f8fafc;
-    font-size: 0.95rem;
+    font-size: 0.93rem;
     color: #475569;
 }
 
-/* FAQ Accordion */
+/* FAQ accordion */
 .faq-accordion .accordion-item {
     border: 1px solid #e2e8f0;
-    border-radius: 1rem !important;
-    margin-bottom: 0.75rem;
+    border-radius: 0.9rem !important;
+    margin-bottom: 0.65rem;
     overflow: hidden;
 }
 
 .faq-accordion .accordion-button {
     font-weight: 700;
-    padding: 1.25rem 1.5rem;
+    padding: 1.1rem 1.3rem;
     background: #fff !important;
     box-shadow: none !important;
     color: #0f172a;
@@ -401,34 +657,38 @@
     color: #0284c7;
 }
 
+.faq-accordion .accordion-button:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: -2px;
+}
+
 .faq-accordion .accordion-body {
-    padding: 0 1.5rem 1.25rem;
+    padding: 0 1.3rem 1.1rem;
     color: #475569;
     background: #fff;
     line-height: 1.7;
 }
 
-/* ===== 3. Sidebar ===== */
+/* ===== 4. Sidebar ===== */
 .sidebar-sticky {
     position: sticky;
-    top: 2rem;
+    top: 1.5rem;
 }
 
-/* Instructor Card */
 .instructor-card {
     background: #ffffff;
-    border-radius: 1.5rem;
-    border: 1px solid rgba(0,0,0,0.05);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.04);
-    padding: 2.5rem 2rem;
+    border-radius: 1.35rem;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    padding: 2rem 1.75rem;
     text-align: center;
 }
 
 .instructor-avatar-wrap {
     position: relative;
-    width: 120px;
-    height: 120px;
-    margin: 0 auto 1.5rem;
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 1.25rem;
 }
 
 .instructor-avatar-wrap img {
@@ -437,50 +697,49 @@
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid #ffffff;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
     position: relative;
     z-index: 2;
 }
 
+/* Gradient ring drawn as a border, not a blurred pseudo-element. */
 .instructor-avatar-wrap::after {
     content: '';
     position: absolute;
-    inset: -5px;
+    inset: -4px;
     border-radius: 50%;
     background: linear-gradient(135deg, #38bdf8, #818cf8);
     z-index: 1;
-    opacity: 0.6;
-    filter: blur(8px);
 }
 
 .instructor-name {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: #0f172a;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
 }
 
 .instructor-title {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #38bdf8;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0284c7;
     margin-bottom: 1rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
 }
 
 .instructor-bio {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     color: #64748b;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.35rem;
 }
 
 .instructor-stats {
     display: flex;
     justify-content: center;
-    gap: 1.5rem;
-    padding-top: 1.5rem;
+    gap: 1.35rem;
+    padding-top: 1.25rem;
     border-top: 1px solid #f1f5f9;
 }
 
@@ -488,56 +747,64 @@
     display: flex;
     flex-direction: column;
 }
+
 .istat-val {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: #0f172a;
-}
-.istat-label {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    font-weight: 500;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Related Courses - Sidebar Variant */
+.istat-label {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+/* Related courses */
 .related-course-item {
     display: flex;
-    gap: 1rem;
-    padding: 1rem;
-    border-radius: 1rem;
+    gap: 0.9rem;
+    padding: 0.85rem;
+    border-radius: 0.85rem;
     background: #f8fafc;
     border: 1px solid #f1f5f9;
-    transition: all 0.3s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     text-decoration: none;
 }
 
 .related-course-item:hover {
     background: #ffffff;
     border-color: #cbd5e1;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-    transform: translateY(-2px);
+}
+
+.related-course-item:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
 }
 
 .related-thumb {
-    width: 80px;
-    height: 60px;
+    width: 76px;
+    height: 58px;
     border-radius: 0.5rem;
     object-fit: cover;
     flex-shrink: 0;
+    background: #e2e8f0;
 }
 
 .related-info {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    min-width: 0;
 }
 
 .related-title {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.4;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -545,34 +812,84 @@
 }
 
 .related-meta {
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     color: #64748b;
-    font-weight: 500;
+    font-weight: 600;
 }
 
-@keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-15px); }
-}
-
+/* ===== 5. Responsive ===== */
 @media (max-width: 991px) {
     .course-detail-hero {
-        padding: 4rem 0 3rem;
+        padding: 6rem 0 3.5rem;
         text-align: center;
     }
-    .hero-stats-grid {
+
+    .hero-desc {
+        margin-inline: auto;
+        max-width: 34rem;
+    }
+
+    .hero-stats-grid,
+    .hero-actions,
+    .hero-badges {
         justify-content: center;
     }
-    .hero-actions {
-        justify-content: center;
+
+    .course-cover-showcase {
+        margin-top: 2.5rem;
+        max-width: 34rem;
+        margin-inline: auto;
     }
-    .hero-thumbnail-wrapper {
-        margin-top: 3rem;
-        max-width: 80%;
-        margin-left: auto;
-        margin-right: auto;
+
+    .cover-frame {
+        transform: none;
     }
+
+    .course-cover-showcase::before {
+        inset: 1.15rem 0.6rem 1rem;
+        transform: rotate(1.6deg);
+    }
+
     .lesson-meta {
         display: none;
+    }
+
+    .content-card {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 575px) {
+    .hero-title {
+        font-size: 1.85rem;
+    }
+
+    .stat-pill {
+        flex: 1 1 calc(50% - 0.75rem);
+        justify-content: flex-start;
+    }
+
+    .cover-meta {
+        gap: 0.35rem;
+        padding: 0.65rem 0.5rem;
+    }
+
+    .cover-meta-value {
+        font-size: 0.88rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cover-frame,
+    .cover-play,
+    .hero-actions .btn,
+    .related-course-item {
+        transition: none;
+    }
+
+    .cover-frame,
+    .cover-play,
+    .course-cover-showcase:hover .cover-frame {
+        transform: none;
     }
 }

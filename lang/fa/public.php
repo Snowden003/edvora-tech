@@ -410,6 +410,7 @@ return [
     'curriculum_coming_soon' => 'سرفصل‌های کورس به‌زودی اضافه می‌شود',
     'curriculum_preparing' => 'استاد در حال آماده‌سازی درس‌های این کورس است.',
     'lessons_count' => ':count درس',
+    'lessons' => 'درس‌ها',
     'total_length_hm' => 'مدت کل: :hours ساعت و :minutes دقیقه',
     'minutes_short' => ':minutes دقیقه',
     'no_additional_description' => 'توضیحات اضافی درج نشده است.',

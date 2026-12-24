@@ -42,12 +42,7 @@ function initDirectEnroll() {
         })
         .then(function (res) { return res.json(); })
         .then(function (data) {
-            if (data.status === 'profile_incomplete') {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="bi bi-mortarboard me-2"></i>' + (i18n.enrollNow || 'Enroll Now');
-                showToast(data.message + ' ' + (i18n.redirectingProfile || 'Redirecting to your profile...'), 'warning');
-                setTimeout(function () { window.location.href = data.redirect; }, 2000);
-            } else if (data.status === 'enrolled') {
+            if (data.status === 'enrolled') {
                 btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>' + (i18n.enrolledSuccessfully || 'Enrolled Successfully');
                 btn.classList.remove('enroll-btn');
                 btn.classList.add('btn-success');

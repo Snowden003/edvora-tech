@@ -54,7 +54,6 @@
                 'courseFull' => __('public.course_full'),
                 'inWishlist' => __('public.in_wishlist'),
                 'addToWishlist' => __('public.add_to_wishlist'),
-                'redirectingProfile' => __('public.redirecting_to_profile'),
             ];
         @endphp
         window.EDVORA_LANG = @json($currentLocale);
