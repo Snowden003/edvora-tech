@@ -84,10 +84,10 @@
                 @csrf
 
                 <div class="mb-3 auth-input-group z-group">
-                    <label for="email" class="form-label">Email Address</label>
+                    <label for="email" class="form-label">Email or Username</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="Enter your email" required autofocus>
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="Enter your email or username" autocomplete="username" required autofocus>
                     </div>
                     @error('email')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>

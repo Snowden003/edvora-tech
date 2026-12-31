@@ -30,14 +30,27 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'username' => User::normalizeUsername($request->input('username')),
+        ]);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['nullable', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9_-]+$/', 'unique:users,username'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'username.regex' => 'Username may only contain letters, numbers, underscores and dashes.',
+            'username.unique' => 'This username is already taken.',
+            'username.min' => 'Username must be at least 3 characters.',
+            'username.max' => 'Username may not be longer than 30 characters.',
         ]);
+
+        $username = $request->username ?: User::generateUniqueUsername($request->name, $request->email);
 
         $user = User::create([
             'name' => $request->name,
+            'username' => $username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 'student',

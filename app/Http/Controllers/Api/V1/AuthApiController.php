@@ -14,8 +14,13 @@ class AuthApiController extends ApiController
 {
     public function register(Request $request): JsonResponse
     {
+        $request->merge([
+            'username' => User::normalizeUsername($request->input('username')),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['nullable', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9_-]+$/', 'unique:users,username'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'phone' => ['nullable', 'string', 'max:20'],
@@ -23,6 +28,7 @@ class AuthApiController extends ApiController
 
         $user = User::create([
             'name' => $validated['name'],
+            'username' => $validated['username'] ?? User::generateUniqueUsername($validated['name'], $validated['email']),
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'phone' => $validated['phone'] ?? null,
@@ -50,16 +56,21 @@ class AuthApiController extends ApiController
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'string', 'email'],
+            'email' => ['nullable', 'required_without:username', 'string', 'max:255'],
+            'username' => ['nullable', 'required_without:email', 'string', 'max:255'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $identifier = trim((string) ($validated['email'] ?? $validated['username']));
+        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $value = $field === 'username' ? User::normalizeUsername($identifier) : $identifier;
+
+        $user = User::where($field, $value)->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return $this->fail('These credentials do not match our records.', 401, [
-                'email' => ['These credentials do not match our records.'],
+                $field => ['These credentials do not match our records.'],
             ]);
         }
 
@@ -168,6 +179,7 @@ class AuthApiController extends ApiController
         return [
             'id' => $user->id,
             'name' => $user->name,
+            'username' => $user->username,
             'email' => $user->email,
             'phone' => $user->phone,
             'role' => $user->role,

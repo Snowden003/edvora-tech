@@ -26,6 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'username' => Str::lower(str_replace('.', '_', fake()->unique()->userName())),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'role' => 'student',

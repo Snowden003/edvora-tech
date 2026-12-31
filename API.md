@@ -21,8 +21,8 @@ Laravel Sanctum (bearer tokens) on top of the existing Inertia web app.
 ### Public
 | Method | Path | Description |
 |---|---|---|
-| POST | `/auth/register` | `{name,email,password,password_confirmation,phone?}` → `201 {user,token,token_type,email_verified}` + OTP mail |
-| POST | `/auth/login` | `{email,password,device_name?}` → `{user,token,token_type,email_verified}` (401 bad creds, 403 banned) |
+| POST | `/auth/register` | `{name,username?,email,password,password_confirmation,phone?}` → `201 {user,token,token_type,email_verified}` + OTP mail (username is auto-generated if omitted) |
+| POST | `/auth/login` | `{email,password,device_name?}` or `{username,password,device_name?}` → `{user,token,token_type,email_verified}` (401 bad creds, 403 banned) |
 | GET | `/courses?filter=all\|vip\|upcoming\|finished\|popular&search=&category=<slug>&level=&sort=newest\|popular\|rating&page=&per_page=` | published courses, paginated |
 | GET | `/courses/categories` | categories with `courses_count` |
 | GET | `/events?category=&search=` | upcoming active events (same semantics as web `apiIndex`) |
@@ -41,7 +41,7 @@ Laravel Sanctum (bearer tokens) on top of the existing Inertia web app.
 | POST | `/auth/logout` | revoke current token |
 | POST | `/auth/logout-all` | revoke all tokens |
 | GET | `/profile` | user + student/teacher profile + level/score |
-| PUT/POST | `/profile` | update name/email/phone/bio/department/avatar/cover (multipart ok) |
+| PUT/POST | `/profile` | update name/username/email/phone/bio/department/avatar/cover (multipart ok) |
 | DELETE | `/profile` | delete my account `{password}` |
 | PUT/POST | `/profile/student` | complete student profile (required before enrollment) |
 | POST | `/profile/change-password` | `{current_password,password,password_confirmation}` |

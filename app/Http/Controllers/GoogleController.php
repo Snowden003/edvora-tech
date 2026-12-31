@@ -25,11 +25,13 @@ class GoogleController extends Controller
                 $user->update([
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
+                    'username' => $user->username ?: User::generateUniqueUsername($googleUser->getName(), $googleUser->getEmail()),
                 ]);
             } else {
                 $user = User::create([
                     'email' => $googleUser->getEmail(),
                     'name' => $googleUser->getName(),
+                    'username' => User::generateUniqueUsername($googleUser->getName(), $googleUser->getEmail()),
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
                     'role' => 'student',

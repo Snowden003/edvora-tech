@@ -5,6 +5,7 @@ import TeacherLayout from '@/Layouts/TeacherLayout';
 import { useLanguage } from '@/Context/LanguageContext';
 import {
     User,
+    AtSign,
     Mail,
     Phone,
     BookOpen,
@@ -271,6 +272,7 @@ export default function Profile({
     // Form setup with Inertia
     const { data, setData, post, processing, errors, recentlySuccessful } = useForm({
         name: profileUser.name || '',
+        username: profileUser.username || '',
         email: profileUser.email || '',
         phone: profileUser.phone || '',
         department: profileUser.department || '',
@@ -427,6 +429,11 @@ export default function Profile({
                                             <CheckCircle2 size={20} className="fill-blue-500 text-white" />
                                         </span>
                                     </div>
+                                    {data.username && (
+                                        <p className="text-xs font-mono font-semibold text-slate-400 text-center sm:text-start" dir="ltr">
+                                            @{data.username}
+                                        </p>
+                                    )}
 
                                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">
@@ -656,6 +663,16 @@ export default function Profile({
 
                                 <div className="flex items-center justify-between py-1">
                                     <span className="text-slate-500 flex items-center gap-2">
+                                        <AtSign size={14} className="text-slate-400" />
+                                        <span>{t('username_label')}</span>
+                                    </span>
+                                    <span className="font-bold text-slate-800 font-mono truncate max-w-[170px]" dir="ltr" title={data.username}>
+                                        {data.username ? `@${data.username}` : '—'}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center justify-between py-1">
+                                    <span className="text-slate-500 flex items-center gap-2">
                                         <Mail size={14} className="text-slate-400" />
                                         <span>Email</span>
                                     </span>
@@ -742,6 +759,37 @@ export default function Profile({
                                         </div>
                                         {errors.name && (
                                             <p className="text-[11px] text-rose-500 font-semibold">{errors.name}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Username */}
+                                    <div className="space-y-2">
+                                        <label className="text-xs font-bold text-slate-700 flex items-center gap-1">
+                                            <span>{t('username_label')}</span>
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                value={data.username}
+                                                onChange={(e) => setData('username', e.target.value)}
+                                                placeholder={t('username_placeholder')}
+                                                minLength={3}
+                                                maxLength={30}
+                                                pattern="[A-Za-z0-9_\-]{3,30}"
+                                                dir="ltr"
+                                                className={`w-full h-11 px-4 text-xs font-medium bg-slate-50 border rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${
+                                                    errors.username ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200'
+                                                }`}
+                                            />
+                                            <div className={`absolute top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none ${
+                                                isRtl ? 'left-3' : 'right-3'
+                                            }`}>
+                                                <AtSign size={15} />
+                                            </div>
+                                        </div>
+                                        <p className="text-[10px] text-slate-400">{t('username_hint')}</p>
+                                        {errors.username && (
+                                            <p className="text-[11px] text-rose-500 font-semibold">{errors.username}</p>
                                         )}
                                     </div>
 

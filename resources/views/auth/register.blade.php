@@ -87,6 +87,17 @@
                     @error('name')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
+                {{-- Username --}}
+                <div class="mb-3 auth-input-group z-group">
+                    <label for="username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-at"></i></span>
+                        <input type="text" class="form-control @error('username') is-invalid @enderror" id="username" name="username" value="{{ old('username') }}" placeholder="Choose a username (e.g. zahra_ahmadi)" minlength="3" maxlength="30" pattern="[A-Za-z0-9_\-]{3,30}" autocomplete="username" required>
+                    </div>
+                    <div class="form-text small" style="color: rgba(255,255,255,0.5)">3–30 characters. Letters, numbers, underscores and dashes only. You can use it to sign in.</div>
+                    @error('username')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                </div>
+
                 {{-- Email --}}
                 <div class="mb-3 auth-input-group z-group">
                     <label for="email" class="form-label">Email Address</label>

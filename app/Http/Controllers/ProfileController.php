@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -69,6 +70,7 @@ class ProfileController extends Controller
             'profileUser' => [
                 'id' => $user->id,
                 'name' => $user->name,
+                'username' => $user->username,
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'bio' => $user->bio,
@@ -126,8 +128,13 @@ class ProfileController extends Controller
             'all_input_keys' => array_keys($request->all()),
         ]);
 
+        if ($request->has('username')) {
+            $request->merge(['username' => User::normalizeUsername($request->input('username'))]);
+        }
+
         $request->validate([
             'name'             => ['required', 'string', 'max:255'],
+            'username'         => ['nullable', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9_-]+$/', 'unique:users,username,'.$user->id],
             'email'            => ['required', 'email', 'max:255'],
             'phone'            => ['nullable', 'string', 'max:20'],
             'bio'              => ['nullable', 'string', 'max:1000'],
@@ -142,6 +149,10 @@ class ProfileController extends Controller
 
         $emailChanged = $request->email !== $user->email;
         $data = $request->only(['name', 'email', 'phone', 'bio', 'department', 'experience_years']);
+
+        if ($request->filled('username')) {
+            $data['username'] = $request->username;
+        }
 
         if ($request->hasFile('avatar')) {
             // Delete old avatar if exists

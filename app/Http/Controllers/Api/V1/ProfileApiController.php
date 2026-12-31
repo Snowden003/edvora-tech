@@ -52,8 +52,13 @@ class ProfileApiController extends ApiController
     {
         $user = $request->user();
 
+        if ($request->has('username')) {
+            $request->merge(['username' => \App\Models\User::normalizeUsername($request->input('username'))]);
+        }
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'username' => ['sometimes', 'nullable', 'string', 'min:3', 'max:30', 'regex:/^[a-z0-9_-]+$/', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['sometimes', 'nullable', 'string', 'max:20'],
             'bio' => ['sometimes', 'nullable', 'string', 'max:1000'],
@@ -170,6 +175,7 @@ class ProfileApiController extends ApiController
         return [
             'id' => $user->id,
             'name' => $user->name,
+            'username' => $user->username,
             'email' => $user->email,
             'phone' => $user->phone,
             'role' => $user->role,

@@ -8,9 +8,10 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'status', 'avatar', 'cover_image', 'bio', 'xp', 'phone', 'department', 'experience_years', 'cv_path'])]
+#[Fillable(['name', 'username', 'email', 'password', 'role', 'status', 'avatar', 'cover_image', 'bio', 'xp', 'phone', 'department', 'experience_years', 'cv_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -23,7 +24,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'name', 'email', 'password', 'role', 'status', 'avatar', 'cover_image', 'bio', 'xp',
+        'name', 'username', 'email', 'password', 'role', 'status', 'avatar', 'cover_image', 'bio', 'xp',
         'phone', 'department', 'experience_years', 'cv_path',
     ];
 
@@ -38,6 +39,42 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Normalize a username before storing or comparing it.
+     */
+    public static function normalizeUsername(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : Str::lower($value);
+    }
+
+    /**
+     * Build a unique, login-safe username from a name or email address.
+     */
+    public static function generateUniqueUsername(?string $name = null, ?string $email = null): string
+    {
+        $raw = Str::before((string) $email, '@');
+        if ($raw === '') {
+            $raw = (string) $name;
+        }
+
+        $base = preg_replace('/[^a-z0-9_-]+/', '', Str::lower($raw));
+        if (strlen($base) < 3) {
+            $base = 'user';
+        }
+        $base = substr($base, 0, 24);
+
+        $username = $base;
+        $suffix = 1;
+        while (static::where('username', $username)->exists()) {
+            $tail = (string) $suffix++;
+            $username = substr($base, 0, 30 - strlen($tail)) . $tail;
+        }
+
+        return $username;
     }
 
     public function isStudent(): bool

@@ -194,21 +194,6 @@
         </div>
     </section>
 
-    <section class="home-value-steps" id="how-edvora-works">
-        <div class="container">
-            <div class="home-value-steps__intro" data-reveal>
-                <span>{{ __('public.home_steps_eyebrow') }}</span>
-                <h2>{{ __('public.home_steps_title') }}</h2>
-                <p>{{ __('public.home_steps_subtitle') }}</p>
-            </div>
-            <div class="row g-4" data-reveal-group>
-                <div class="col-md-4"><article class="home-value-step-card" data-reveal><span class="home-value-step-card__number">01</span><div class="home-value-step-card__icon"><i class="bi bi-compass"></i></div><h3>{{ __('public.home_step_1_title') }}</h3><p>{{ __('public.home_step_1_desc') }}</p></article></div>
-                <div class="col-md-4"><article class="home-value-step-card" data-reveal><span class="home-value-step-card__number">02</span><div class="home-value-step-card__icon"><i class="bi bi-play-circle"></i></div><h3>{{ __('public.home_step_2_title') }}</h3><p>{{ __('public.home_step_2_desc') }}</p></article></div>
-                <div class="col-md-4"><article class="home-value-step-card" data-reveal><span class="home-value-step-card__number">03</span><div class="home-value-step-card__icon"><i class="bi bi-rocket-takeoff"></i></div><h3>{{ __('public.home_step_3_title') }}</h3><p>{{ __('public.home_step_3_desc') }}</p></article></div>
-            </div>
-        </div>
-    </section>
-
     @if($recentCourses->isNotEmpty())
     @php $recentCount = $recentCourses->count(); @endphp
     <section class="home-course-showcase {{ $recentCount <= 2 ? 'home-course-showcase--few' : '' }}">
@@ -385,6 +370,21 @@
         </div>
     </section>
     @endif
+
+    <section class="home-value-steps" id="how-edvora-works">
+        <div class="container">
+            <div class="home-value-steps__intro" data-reveal>
+                <span>{{ __('public.home_steps_eyebrow') }}</span>
+                <h2>{{ __('public.home_steps_title') }}</h2>
+                <p>{{ __('public.home_steps_subtitle') }}</p>
+            </div>
+            <div class="row g-4" data-reveal-group>
+                <div class="col-md-4"><article class="home-value-step-card" data-reveal><span class="home-value-step-card__number">01</span><div class="home-value-step-card__icon"><i class="bi bi-compass"></i></div><h3>{{ __('public.home_step_1_title') }}</h3><p>{{ __('public.home_step_1_desc') }}</p></article></div>
+                <div class="col-md-4"><article class="home-value-step-card" data-reveal><span class="home-value-step-card__number">02</span><div class="home-value-step-card__icon"><i class="bi bi-play-circle"></i></div><h3>{{ __('public.home_step_2_title') }}</h3><p>{{ __('public.home_step_2_desc') }}</p></article></div>
+                <div class="col-md-4"><article class="home-value-step-card" data-reveal><span class="home-value-step-card__number">03</span><div class="home-value-step-card__icon"><i class="bi bi-rocket-takeoff"></i></div><h3>{{ __('public.home_step_3_title') }}</h3><p>{{ __('public.home_step_3_desc') }}</p></article></div>
+            </div>
+        </div>
+    </section>
 
     <section class="py-5 statistics-section">
         <div class="container">
