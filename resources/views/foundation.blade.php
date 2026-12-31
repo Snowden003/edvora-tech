@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Foundation - Edvora Tech')
+@section('title', 'بنیاد Edvora Tech')
 
 @push('styles')
 <link href="{{ asset('assets/css/foundation.css') }}" rel="stylesheet" />
@@ -15,15 +15,15 @@
 <x-page-hero
     layout="split"
     badgeIcon="bi bi-heart-fill text-danger"
-    badgeText="Edvora Foundation"
+    badgeText="بنیاد Edvora"
     badgeClass="badge-gold"
-    titlePrefix="Support the Future of"
-    highlight="Tech Education"
-    subtitle="Your contribution helps students and youth access world-class technology courses, hands-on mentorship, and career certifications. Every donation makes a direct difference."
+    titlePrefix="پشتیبانی از آینده"
+    highlight="آموزش فنی"
+    subtitle="کمک شما به دانش‌آموزان و جوانان برای دسترسی به دوره‌های فنی سطح جهانی، مراقبت عملی و گواهینامه‌های شغلی کمک می‌کند. هر کمک، تأثیر مستقیم می‌گذارد."
     :stats="[
-        ['icon' => 'bi bi-people-fill', 'value' => number_format($totalStudents), 'label' => 'Students'],
-        ['icon' => 'bi bi-heart-fill text-danger', 'value' => number_format($totalSupporters), 'label' => 'Supporters'],
-        ['icon' => 'bi bi-currency-dollar text-success', 'value' => '$' . number_format($totalDonations), 'label' => 'Raised'],
+        ['icon' => 'bi bi-people-fill', 'value' => number_format($totalStudents), 'label' => 'دانش‌آموزان'],
+        ['icon' => 'bi bi-heart-fill text-danger', 'value' => number_format($totalSupporters), 'label' => 'حمایت‌کنندگان'],
+        ['icon' => 'bi bi-currency-dollar text-success', 'value' => '$' . number_format($totalDonations), 'label' => 'جمع‌آوری شده'],
     ]"
     :floatingIcons="['bi bi-heart', 'bi bi-gem', 'bi bi-star', 'bi bi-award', 'bi bi-mortarboard']"
 >
@@ -33,8 +33,8 @@
                 <div class="heart-icon">
                     <i class="fas fa-heart"></i>
                 </div>
-                <h2>Make a Donation</h2>
-                <p>Choose an amount to support our students</p>
+                <h2>قيام با کمک</h2>
+                <p>یک مبلغ را برای پشتیبانی از دانش‌آموزان انتخاب کنید</p>
             </div>
             
             <form class="donation-form" id="donationForm">
@@ -45,32 +45,32 @@
                     <button type="button" class="amount-chip" data-amount="100">$100</button>
                     <button type="button" class="amount-chip" data-amount="250">$250</button>
                     <button type="button" class="amount-chip" data-amount="500">$500</button>
-                    <button type="button" class="amount-chip other">Other</button>
+                    <button type="button" class="amount-chip other">سایر</button>
                 </div>
                 
                 <!-- Custom Amount Input -->
                 <div class="custom-amount-wrapper">
                     <span class="currency">$</span>
-                    <input type="number" class="custom-input" id="customAmount" placeholder="Enter amount">
+                    <input type="number" class="custom-input" id="customAmount" placeholder="مبلغ را وارد کنید">
                 </div>
                 
                 <!-- Personal Info -->
                 <div class="form-fields">
                     <div class="input-group">
                         <i class="fas fa-user"></i>
-                        <input type="text" id="donorName" placeholder="Full Name" required>
+                        <input type="text" id="donorName" placeholder="نام کامل" required>
                     </div>
                     <div class="input-group">
                         <i class="fas fa-envelope"></i>
-                        <input type="email" id="donorEmail" placeholder="Email Address" required>
+                        <input type="email" id="donorEmail" placeholder="آدرس ایمیل" required>
                     </div>
                     <div class="input-group">
                         <i class="fas fa-phone"></i>
-                        <input type="tel" id="donorPhone" placeholder="Phone Number" required>
+                        <input type="tel" id="donorPhone" placeholder="شماره تلفن" required>
                     </div>
                     <div class="input-group textarea">
                         <i class="fas fa-comment"></i>
-                        <textarea id="donorMessage" rows="2" placeholder="Message (Optional)"></textarea>
+                        <textarea id="donorMessage" rows="2" placeholder="پیام (اختیاری)"></textarea>
                     </div>
                 </div>
                 
@@ -78,13 +78,13 @@
                 <label class="privacy-check">
                     <input type="checkbox" id="showName" checked>
                     <span class="checkmark"></span>
-                    <span class="label-text">Show my name in supporters list</span>
+                    <span class="label-text">نام من را در لیست حمایت‌کنندگان نشان بده</span>
                 </label>
                 
                 <!-- Submit Button -->
                 <button type="submit" class="btn-donate-submit">
                     <i class="fas fa-heart"></i>
-                    <span>Donate Now</span>
+                    <span>کمک کنید اکنون</span>
                     <div class="btn-loader">
                         <i class="fas fa-spinner fa-spin"></i>
                     </div>
@@ -93,7 +93,7 @@
                 <!-- Security Note -->
                 <div class="security-note">
                     <i class="fas fa-lock"></i>
-                    <span>Secure payment. Your information is protected.</span>
+                    <span>پرداخت امن. اطلاعات شما محافظت شده است.</span>
                 </div>
             </form>
         </div>
@@ -104,8 +104,8 @@
 <section class="impact-section">
     <div class="container">
         <div class="section-header text-center">
-            <h2>Your Impact</h2>
-            <p>See how donations help our students</p>
+            <h2>تأثیر شما</h2>
+            <p>ببینید چگونه کمک‌ها به دانش‌آموزان ما کمک می‌کنند</p>
         </div>
         
         <div class="impact-cards">
@@ -113,24 +113,24 @@
                 <div class="card-icon blue">
                     <i class="fas fa-laptop"></i>
                 </div>
-                <h3>Equipment</h3>
-                <p>Provide laptops and tools for students in need</p>
+                <h3>تجهیزات</h3>
+                <p>تأمین لپتاپ و ابزارها برای دانش‌آموزان محتاج</p>
                 <span class="impact-price">$500</span>
             </div>
             <div class="impact-card">
                 <div class="card-icon green">
                     <i class="fas fa-graduation-cap"></i>
                 </div>
-                <h3>Scholarship</h3>
-                <p>Fund a student's entire course journey</p>
+                <h3>بورسیه</h3>
+                <p>پشتیبانی از مسیر کامل آموزش یک دانش‌آموز</p>
                 <span class="impact-price">$2,000</span>
             </div>
             <div class="impact-card">
                 <div class="card-icon purple">
                     <i class="fas fa-users"></i>
                 </div>
-                <h3>Community</h3>
-                <p>Support workshops and community events</p>
+                <h3>جامعه</h3>
+                <p>حمایت از کارگاه‌ها و رویدادهای جامعه</p>
                 <span class="impact-price">$100</span>
             </div>
         </div>
@@ -142,7 +142,7 @@
 <section class="chart-section">
     <div class="container">
         <div class="chart-box">
-            <h3><i class="fas fa-chart-line"></i> Donation Progress</h3>
+            <h3><i class="fas fa-chart-line"></i> پیشرفت کمک‌ها</h3>
             <div class="chart-wrapper">
                 <canvas id="monthlyChart"></canvas>
             </div>
@@ -161,7 +161,7 @@
             </div>
             <img src="https://ui-avatars.com/api/?name={{ urlencode($topDonor->name) }}&size=150&background=ffd700&color=fff" alt="{{ $topDonor->name }}">
             <h3>{{ $topDonor->name }}</h3>
-            <p class="donor-tag">Top Supporter</p>
+            <p class="donor-tag">بزرگترین حمایت‌کننده</p>
             <p class="donation-amount">${{ number_format($topDonor->amount) }}</p>
             @if($topDonor->message)
             <p class="donor-quote">"{{ $topDonor->message }}"</p>

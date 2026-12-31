@@ -14,7 +14,7 @@
     <div class="edvora-brand-header d-flex align-items-center justify-content-between p-2 mb-2 border-bottom">
         <a href="{{ route('home') }}" class="edvora-brand d-flex align-items-center gap-2 mb-0 border-0 p-0 flex-grow-1 text-decoration-none">
             <div class="edvora-brand-logo-wrap">
-                <img src="{{ asset('logo.png') }}" alt="Edvora Tech">
+                <img src="{{ asset('logo.webp') }}" alt="Edvora Tech">
             </div>
             <div class="edvora-brand-info">
                 <span class="edvora-brand-title">ادوُرا تِک</span>

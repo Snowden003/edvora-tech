@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Learning Roadmap - Edvora Tech')
+@section('title', 'نقشه راه یادگیری - Edvora Tech')
 
 @push('styles')
 <link href="{{ asset('assets/css/roadmap.css') }}" rel="stylesheet" />
@@ -32,17 +32,17 @@
         <div class="hero-content">
             <div class="hero-badge">
                 <i class="fas fa-route me-2" style="color: #00F0FF;"></i>
-                Professional Learning Path
+                مسیر یادگیری حرفه‌ای
             </div>
-            <h1 class="hero-title">Computer Science Roadmap</h1>
-            <p class="hero-subtitle">From Beginner to Professional in 6 Stages</p>
+            <h1 class="hero-title">نقشه راه علوم کامپیوتر</h1>
+            <p class="hero-subtitle">از تازه‌کار تا حرفه‌ای در ۶ مرحله</p>
         </div>
     </section>
 
     <!-- Roadmap Section -->
     <section class="roadmap-section">
         <div class="roadmap-container">
-            <h2 class="roadmap-title">Your Learning Journey</h2>
+            <h2 class="roadmap-title">سفر یادگیری شما</h2>
 
             <div class="timeline">
                 @if($stages->isNotEmpty())
@@ -72,16 +72,16 @@
                                 @if($stage->duration)
                                     <div class="stage-duration">
                                         <i class="fas fa-clock me-1"></i>
-                                        Duration: {{ $stage->duration }}
+                                        مدت زمانی: {{ $stage->duration }}
                                     </div>
                                 @endif
-                                <button class="progress-btn mt-3">Start Learning</button>
+                                <button class="progress-btn mt-3">شروع یادگیری</button>
                             </div>
                         </div>
                     @endforeach
                 @else
                     <div class="text-center py-5">
-                        <p class="text-white-50">Roadmap content is being prepared. Please check back soon.</p>
+                        <p class="text-white-50">محتوای نقشه راه در حال آماده‌سازی است. لطفاً زودتر بازبینی کنید.</p>
                     </div>
                 @endif
             </div>

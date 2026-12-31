@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Leaderboard - Edvora Tech')
+@section('title', 'لیست پیشروان - Edvora Tech')
 
 @push('styles')
 <link href="{{ asset('assets/css/dashboard.css') }}" rel="stylesheet" />
@@ -18,19 +18,19 @@
     <x-page-hero
         layout="centered"
         badgeIcon="bi bi-trophy-fill"
-        badgeText="Wall of Fame"
+        badgeText="دیوار شهرت"
         badgeClass="badge-gold"
         titlePrefix="{{ $monthName }}"
-        highlight="Wall of Records"
+        highlight="دیوار رکوردها"
         highlightClass="highlight-gold"
-        subtitle="Celebrating the brilliance, continuous dedication, and high achievements of our top-performing students."
+        subtitle="جشن برかمان، allaitment و دستاوردهای بالاترین دانش‌آموزان پیشرومان."
         :floatingIcons="['bi bi-trophy', 'bi bi-star-fill', 'bi bi-award', 'bi bi-mortarboard', 'bi bi-fire']"
     >
         <!-- Filters -->
         <form method="GET" action="{{ route('leaderboard') }}" class="row g-2 justify-content-center mb-4">
             <div class="col-md-4 col-sm-6">
                 <select name="course_id" class="form-select" onchange="this.form.submit()">
-                    <option value="">All Courses</option>
+                    <option value="">همه دوره‌ها</option>
                     @foreach($courses as $id => $title)
                     <option value="{{ $id }}" {{ $courseId == $id ? 'selected' : '' }}>{{ $title }}</option>
                     @endforeach
@@ -38,9 +38,9 @@
             </div>
             <div class="col-md-3 col-sm-6">
                 <select name="range" class="form-select" onchange="this.form.submit()">
-                    <option value="weekly" {{ $range === 'weekly' ? 'selected' : '' }}>This Week</option>
-                    <option value="monthly" {{ $range === 'monthly' ? 'selected' : '' }}>This Month</option>
-                    <option value="all_time" {{ $range === 'all_time' ? 'selected' : '' }}>All Time</option>
+                    <option value="weekly" {{ $range === 'weekly' ? 'selected' : '' }}>این هفته</option>
+                    <option value="monthly" {{ $range === 'monthly' ? 'selected' : '' }}>این ماه</option>
+                    <option value="all_time" {{ $range === 'all_time' ? 'selected' : '' }}>همه زمان‌ها</option>
                 </select>
             </div>
         </form>
@@ -110,7 +110,7 @@
         @elseif($top3->isEmpty())
         <div class="text-center mt-5">
             <i class="bi bi-trophy text-white" style="font-size: 3rem; opacity: 0.5;"></i>
-            <p class="text-white mt-3" style="opacity: 0.8;">No leaderboard data available for {{ $monthName }} {{ $range !== 'all_time' ? $currentYear : '' }} yet.</p>
+            <p class="text-white mt-3" style="opacity: 0.8;">هیچ داده‌ای برای لیست پیشرو در {{ $monthName }} {{ $range !== 'all_time' ? $currentYear : '' }} وجود ندارد.</p>
         </div>
         @endif
     </x-page-hero>
@@ -124,10 +124,10 @@
                     style="background:rgba(31, 143, 255, 0.05); border-bottom:2px solid rgba(31, 143, 255, 0.1);">
                     <div class="row-rank text-primary">#</div>
                     <div class="card-info header-info text-primary">
-                        <div class="card-name pb-0 mb-0">Student Name</div>
-                        <div class="card-dept mt-0 pt-0">Department</div>
+                        <div class="card-name pb-0 mb-0">نام دانش‌آموز</div>
+                        <div class="card-dept mt-0 pt-0">شعبه</div>
                     </div>
-                    <div class="card-score text-primary text-end">{{ $monthName }} XP Score</div>
+                    <div class="card-score text-primary text-end">امتیاز {{ $monthName }} XP</div>
                 </div>
 
                 @php $restStartRank = $top3->count() > 0 ? 4 : 1; @endphp
@@ -151,7 +151,7 @@
                     @if($top3->count() < 3)
                     <div class="text-center py-5 text-muted">
                         <i class="bi bi-trophy" style="font-size: 2.5rem; opacity: 0.3;"></i>
-                        <p class="mt-3">No ranking data available yet.</p>
+                        <p class="mt-3">در حال حاضر هیچ داده رنکینگی وجود ندارد.</p>
                     </div>
                     @endif
                 @endforelse

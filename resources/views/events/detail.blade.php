@@ -47,7 +47,7 @@
                         <!-- Event Mode Badge -->
                         <div class="hero-badge mode-badge {{ $event->event_mode }}">
                             <i class="fas {{ $event->event_mode === 'online' ? 'fa-wifi' : 'fa-map-marker-alt' }}"></i>
-                            <span>{{ $event->event_mode === 'online' ? 'Online Event' : 'In-Person' }}</span>
+                            <span>{{ $event->event_mode === 'online' ? 'رویداد آنلاین' : 'حضوری' }}</span>
                         </div>
 
                         <!-- Topic Badge -->
@@ -83,14 +83,14 @@
                             <div class="info-card">
                                 <div class="info-icon"><i class="fas fa-calendar"></i></div>
                                 <div class="info-content">
-                                    <span class="info-label">Date</span>
+                                    <span class="info-label">تاریخ</span>
                                     <span class="info-value">{{ $event->start_date?->format('M d, Y') }}</span>
                                 </div>
                             </div>
                             <div class="info-card">
                                 <div class="info-icon"><i class="fas fa-clock"></i></div>
                                 <div class="info-content">
-                                    <span class="info-label">Duration</span>
+                                    <span class="info-label">مدت زمانی</span>
                                     <span class="info-value">{{ $event->duration ?? '1 Day' }}</span>
                                 </div>
                             </div>
@@ -98,7 +98,7 @@
                             <div class="info-card">
                                 <div class="info-icon"><i class="fas fa-hourglass-start"></i></div>
                                 <div class="info-content">
-                                    <span class="info-label">Time</span>
+                                    <span class="info-label">زمان</span>
                                     <span class="info-value">{{ $event->workshop_details['event_time']['start_time'] ?? '' }}</span>
                                 </div>
                             </div>
@@ -106,8 +106,8 @@
                             <div class="info-card">
                                 <div class="info-icon"><i class="fas {{ $event->event_mode === 'online' ? 'fa-globe' : 'fa-building' }}"></i></div>
                                 <div class="info-content">
-                                    <span class="info-label">Location</span>
-                                    <span class="info-value">{{ $event->location ?? 'Online' }}</span>
+                                    <span class="info-label">مکان</span>
+                                    <span class="info-value">{{ $event->location ?? 'آنلاین' }}</span>
                                 </div>
                             </div>
                         </div>
@@ -116,8 +116,8 @@
                         @if($event->max_attendees)
                         <div class="capacity-section">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="capacity-label"><i class="fas fa-users me-2"></i>Registration Status</span>
-                                <span class="capacity-text">{{ $actualCount }} / {{ $event->max_attendees }} registered</span>
+                                <span class="capacity-label"><i class="fas fa-users me-2"></i>وضعیت ثبت‌نام</span>
+                                <span class="capacity-text">{{ $actualCount }} / {{ $event->max_attendees }} ثبت‌نام شده</span>
                             </div>
                             @php
                                 $fillPercent = min(100, ($actualCount / $event->max_attendees) * 100);
@@ -127,7 +127,7 @@
                                 <div class="capacity-fill" style="width: {{ $fillPercent }}%; --fill-color: {{ $fillColor }};"></div>
                             </div>
                             @if($fillPercent >= 90)
-                                <span class="capacity-alert"><i class="fas fa-fire me-1"></i>Almost Full - Register Now!</span>
+                                <span class="capacity-alert"><i class="fas fa-fire me-1"></i>تقریباً پر است - اکنون ثبت‌نام کنید!</span>
                             @endif
                         </div>
                         @endif
@@ -136,16 +136,16 @@
                         <div class="d-lg-none mt-4">
                             @if($event->isOpenForRegistration())
                                 <button type="button" id="registerBtnMobile" class="btn btn-register-hero w-100" data-event-id="{{ $event->id }}">
-                                    <span class="btn-text"><i class="fas fa-ticket-alt me-2"></i>Register Now</span>
+                                    <span class="btn-text"><i class="fas fa-ticket-alt me-2"></i>ثبت‌نام اکنون</span>
                                     <span class="btn-loading" style="display: none;">
                                         <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                                        Registering...
+                                        ثبت‌نام در حال انجام...
                                     </span>
                                 </button>
                             @else
                                 <div class="alert alert-warning text-center">
                                     <i class="fas fa-clock me-2"></i>
-                                    <span>Registration unavailable - Event postponed</span>
+                                    <span>ثبت‌نام در دسترس نیست - رویداد مواجب شد</span>
                                 </div>
                             @endif
                         </div>
@@ -176,19 +176,19 @@
                             @if(isset($event->workshop_details['what_you_will_learn']) && is_array($event->workshop_details['what_you_will_learn']))
                             <div class="highlight-item">
                                 <i class="fas fa-graduation-cap"></i>
-                                <span>{{ count($event->workshop_details['what_you_will_learn']) }} Topics to Learn</span>
+                                <span>{{ count($event->workshop_details['what_you_will_learn']) }} موضوع برای یادگیری</span>
                             </div>
                             @endif
                             @if(isset($event->workshop_details['presenters']) && count($event->workshop_details['presenters']) > 0)
                             <div class="highlight-item">
                                 <i class="fas fa-chalkboard-teacher"></i>
-                                <span>{{ count($event->workshop_details['presenters']) }} Expert Speaker{{ count($event->workshop_details['presenters']) > 1 ? 's' : '' }}</span>
+                                <span>{{ count($event->workshop_details['presenters']) }} वक्ता متخصص{{ count($event->workshop_details['presenters']) > 1 ? 'ان' : '' }}</span>
                             </div>
                             @endif
                             @if(isset($event->workshop_details['completion_outcome']))
                             <div class="highlight-item">
                                 <i class="fas fa-award"></i>
-                                <span>Certificate on Completion</span>
+                                <span>گواهینامه در پایان دوره</span>
                             </div>
                             @endif
                         </div>
@@ -215,7 +215,7 @@
                     <div class="content-section">
                         <h2 class="section-title">
                             <i class="fas fa-info-circle"></i>
-                            Event Overview
+                            مرور رویداد
                         </h2>
                         <div id="eventDescription" class="text-dark">
                             {!! nl2br(e($event->description)) !!}
@@ -227,7 +227,7 @@
                     <div class="speaker-enhanced-section">
                         <h2 class="section-title mb-4">
                             <i class="fas fa-microphone-alt text-primary"></i>
-                            Meet Your Speakers
+                           گفتگوکننتان را بشناسید
                             <span class="badge bg-primary ms-2">{{ count($event->workshop_details['presenters']) }}</span>
                         </h2>
                         <div class="speakers-enhanced-grid">
@@ -249,14 +249,14 @@
                                     <div class="speaker-header-info">
                                         <h5 class="speaker-enhanced-name">{{ $presenter['name'] }}</h5>
                                         <p class="speaker-enhanced-role">
-                                            {{ $presenter['specialization'] ?? $presenter['expertise'] ?? 'Industry Expert' }}
+                                            {{ $presenter['specialization'] ?? $presenter['expertise'] ?? 'متخصص صنعت' }}
                                         </p>
                                         <div class="speaker-tags">
                                             @if(isset($presenter['experience']))
-                                            <span class="speaker-tag"><i class="fas fa-briefcase me-1"></i>{{ $presenter['experience'] }} Years Experience</span>
+                                            <span class="speaker-tag"><i class="fas fa-briefcase me-1"></i>{{ $presenter['experience'] }} سال تجربه</span>
                                             @endif
                                             @if(isset($presenter['email']))
-                                            <span class="speaker-tag"><i class="fas fa-envelope me-1"></i>Contact Available</span>
+                                            <span class="speaker-tag"><i class="fas fa-envelope me-1"></i>تماس در دسترس</span>
                                             @endif
                                         </div>
                                     </div>
@@ -269,7 +269,7 @@
                                             <i class="fas fa-user-circle"></i>
                                         </div>
                                         <div class="speaker-detail-content">
-                                            <div class="speaker-detail-label">About</div>
+                                            <div class="speaker-detail-label">درباره</div>
                                             <div class="speaker-detail-value speaker-bio-text">{{ $presenter['bio'] }}</div>
                                         </div>
                                     </div>
@@ -281,7 +281,7 @@
                                             <i class="fas fa-envelope"></i>
                                         </div>
                                         <div class="speaker-detail-content">
-                                            <div class="speaker-detail-label">Email</div>
+                                            <div class="speaker-detail-label">ایمیل</div>
                                             <div class="speaker-detail-value">{{ $presenter['email'] }}</div>
                                         </div>
                                     </div>
@@ -293,8 +293,8 @@
                                             <i class="fas fa-check-double"></i>
                                         </div>
                                         <div class="speaker-detail-content">
-                                            <div class="speaker-detail-label">Status</div>
-                                            <div class="speaker-detail-value">Verified Edvora Instructor</div>
+                                            <div class="speaker-detail-label">وضعیت</div>
+                                            <div class="speaker-detail-value">مدرس تایید شده Edvora</div>
                                         </div>
                                     </div>
                                     @endif
@@ -308,7 +308,7 @@
                     <div class="speaker-enhanced-section">
                         <h2 class="section-title mb-4">
                             <i class="fas fa-microphone-alt text-primary"></i>
-                            Speaker / Presenter
+                            گفتگوکننده / ارائه دهنده
                         </h2>
                         <div class="speakers-enhanced-grid">
                             <div class="speaker-enhanced-card">
@@ -322,9 +322,9 @@
                                     </div>
                                     <div class="speaker-header-info">
                                         <h5 class="speaker-enhanced-name">{{ $event->presenter }}</h5>
-                                        <p class="speaker-enhanced-role">Event Speaker</p>
+                                        <p class="speaker-enhanced-role">فرهنگी گفتگوکنندة رویداد</p>
                                         <div class="speaker-tags">
-                                            <span class="speaker-tag"><i class="fas fa-microphone me-1"></i>Guest Speaker</span>
+                                            <span class="speaker-tag"><i class="fas fa-microphone me-1"></i>مدرس مهمان</span>
                                         </div>
                                     </div>
                                 </div>
@@ -338,15 +338,15 @@
                     <div class="content-section">
                         <h2 class="section-title">
                             <i class="fas fa-calendar-week"></i>
-                            Workshop Schedule
+                            برنامه کارگاه
                         </h2>
                         <div class="workshop-schedule-timeline">
                             @foreach($event->workshopSchedules as $index => $schedule)
                             <div class="schedule-item">
-                                <div class="schedule-day-badge">Day {{ $index + 1 }}</div>
+                                <div class="schedule-day-badge">روز {{ $index + 1 }}</div>
                                 <div class="schedule-content">
                                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                        <h5 class="fw-bold mb-1">{{ $schedule->day ?? 'Day ' . ($index + 1) }}</h5>
+                                        <h5 class="fw-bold mb-1">{{ $schedule->day ?? 'روز ' . ($index + 1) }}</h5>
                                         @if($schedule->date)
                                         <span class="schedule-date">
                                             <i class="fas fa-calendar-day me-1"></i>{{ \Carbon\Carbon::parse($schedule->date)->format('M d, Y') }}
@@ -361,7 +361,7 @@
                                     @endif
                                     @if($schedule->topics)
                                     <div class="schedule-topics">
-                                        <strong><i class="fas fa-book-open me-1 text-primary"></i>Topics:</strong>
+                                        <strong><i class="fas fa-book-open me-1 text-primary"></i>موضوعات:</strong>
                                         <p class="mb-0 mt-1">{!! nl2br(e($schedule->topics)) !!}</p>
                                     </div>
                                     @endif
@@ -382,7 +382,7 @@
                     <div class="content-section">
                         <h2 class="section-title">
                             <i class="fas fa-award"></i>
-                            What You Will Achieve
+                            آنچه را کسب خواهید کرد
                         </h2>
                         <div class="text-dark">
                             {!! nl2br(e($event->workshop_details['completion_outcome'])) !!}
@@ -395,7 +395,7 @@
                     <div class="content-section">
                         <h2 class="section-title">
                             <i class="fas fa-lightbulb"></i>
-                            What You'll Learn
+                            آنچه یاد خواهید گرفت
                         </h2>
                         @if(is_array($event->workshop_details['what_you_will_learn']))
                         <div class="learning-grid">
@@ -423,7 +423,7 @@
                     <div class="content-section">
                         <h2 class="section-title">
                             <i class="fas fa-lightbulb"></i>
-                            What You'll Learn
+                            آنچه یاد خواهید گرفت
                         </h2>
                         <div class="row g-3" id="eventLearning">
                             <div class="col-md-6">
@@ -433,8 +433,8 @@
                                         <i class="bi bi-check"></i>
                                     </div>
                                     <div>
-                                        <h6 class="fw-bold mb-1">Latest Industry Trends</h6>
-                                        <p class="text-muted small mb-0">Stay updated with current developments</p>
+                                        <h6 class="fw-bold mb-1">آخرین روندهای صنعت</h6>
+                                        <p class="text-muted small mb-0">در جریان پیشرفت‌های فعلی بمانید</p>
                                     </div>
                                 </div>
                             </div>
@@ -445,8 +445,8 @@
                                         <i class="bi bi-check"></i>
                                     </div>
                                     <div>
-                                        <h6 class="fw-bold mb-1">Practical Skills</h6>
-                                        <p class="text-muted small mb-0">Hands-on learning experience</p>
+                                        <h6 class="fw-bold mb-1">مهارت‌های عملی</h6>
+                                        <p class="text-muted small mb-0">تجربه یادگیری عملی</p>
                                     </div>
                                 </div>
                             </div>
@@ -458,7 +458,7 @@
                                     </div>
                                     <div>
                                         <h6 class="fw-bold mb-1">Networking</h6>
-                                        <p class="text-muted small mb-0">Connect with industry professionals</p>
+                                        <p class="text-muted small mb-0">اتصال با حرفه‌ای‌های صنعت</p>
                                     </div>
                                 </div>
                             </div>
@@ -469,8 +469,8 @@
                                         <i class="bi bi-check"></i>
                                     </div>
                                     <div>
-                                        <h6 class="fw-bold mb-1">Expert Insights</h6>
-                                        <p class="text-muted small mb-0">Learn from experienced professionals</p>
+                                        <h6 class="fw-bold mb-1">نگرش‌های متخصصان</h6>
+                                        <p class="text-muted small mb-0">از حرفه‌ای‌های تجربه‌كار یاد بگیرید</p>
                                     </div>
                                 </div>
                             </div>
@@ -483,34 +483,34 @@
                 <div class="col-lg-4">
                     <!-- Registration -->
                     <div class="registration-section mb-4">
-                        <h3 class="fw-bold mb-3">Register Now</h3>
-                        <p class="mb-4 text-muted">
-                            <i class="fas fa-info-circle me-2 text-primary"></i>
-                            Secure your spot today. Limited seats available!
+                        <h3 class="fw-bold mb-3">ثبت‌نام اکنون</h3>
+                         <p class="mb-4 text-muted">
+                             <i class="fas fa-info-circle me-2 text-primary"></i>
+                             صندلی خود را اکنون حفظ کنید. صندلی‌های محدود در دسترس است!
                         </p>
                         @if($event->isOpenForRegistration())
                             <button type="button" id="registerBtn" class="btn register-btn w-100 mb-3" data-event-id="{{ $event->id }}">
-                                <span class="btn-text"><i class="fas fa-ticket-alt me-2"></i>Register Now</span>
+                                <span class="btn-text"><i class="fas fa-ticket-alt me-2"></i>ثبت‌نام اکنون</span>
                                 <span class="btn-loading" style="display: none;">
                                     <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                                    Registering...
+                                    ثبت‌نام در حال انجام...
                                 </span>
                             </button>
                         @else
                             <div class="alert alert-warning text-center mb-3" style="border-radius: 12px; background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%); border: 1px solid rgba(255, 152, 0, 0.3);">
                                 <i class="fas fa-clock me-2" style="color: #FF9800;"></i>
-                                <span style="color: #E65100; font-weight: 600;">Registration is currently unavailable. This event has been postponed and will reopen soon.</span>
+                                <span style="color: #E65100; font-weight: 600;">ثبت‌نام در حال حاضر در دسترس نیست. این رویداد مواجب شده و به زودی باز خواهد شد.</span>
                             </div>
                         @endif
                         <div class="d-flex gap-2">
-                            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ urlencode($event->title) }}&dates={{ $event->start_date?->format('Ymd\\THis') }}/{{ $event->end_date?->format('Ymd\\THis') ?? $event->start_date?->copy()->addDay()->format('Ymd\\THis') }}&location={{ urlencode($event->location ?? 'Online') }}&details={{ urlencode(Str::limit(strip_tags($event->description), 200)) }}"
+                            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text={{ urlencode($event->title) }}&dates={{ $event->start_date?->format('Ymd\\THis') }}/{{ $event->end_date?->format('Ymd\\THis') ?? $event->start_date?->copy()->addDay()->format('Ymd\\THis') }}&location={{ urlencode($event->location ?? 'آنلاین') }}&details={{ urlencode(Str::limit(strip_tags($event->description), 200)) }}"
                                target="_blank" class="btn btn-action-calendar flex-fill">
                                 <i class="fas fa-calendar-plus me-2"></i>
-                                <span>Add to Calendar</span>
+                                <span>افزودن به تقویم</span>
                             </a>
                             <button class="btn btn-action-share flex-fill" onclick="shareEvent()">
                                 <i class="fas fa-share-alt me-2"></i>
-                                <span>Share</span>
+                                <span>اشتراک‌گذاری</span>
                             </button>
                         </div>
                     </div>
@@ -520,7 +520,7 @@
                     <div class="content-section mb-4">
                         <h4 class="section-title">
                             <i class="fas fa-map-marker-alt"></i>
-                            Location
+                            مکان
                         </h4>
                         <div class="map-container" style="border-radius: 12px; overflow: hidden;">
                             <iframe
@@ -555,21 +555,21 @@
                             'live' => 'fa-broadcast-tower',
                         ];
                         $featureLabels = [
-                            'certificate' => 'Certificate of Completion',
-                            'recording' => 'Event Recording Available',
-                            'materials' => 'Digital Resources Included',
-                            'qa' => 'Q&A Session',
-                            'networking' => 'Networking Opportunities',
-                            'mentorship' => 'Mentorship Program',
-                            'internship' => 'Internship Opportunities',
-                            'job' => 'Job Placement Support',
-                            'live' => 'Live Streaming',
+                            'certificate' => 'گواهینامه تکمیل',
+                            'recording' => 'ضبط رویداد در دسترس است',
+                            'materials' => 'منابع دیجیتال شامل است',
+                            'qa' => 'جلسه پرسش و پاسخ',
+                            'networking' => 'فرصتهای رباط‌سازی',
+                            'mentorship' => 'برنامه مراقبت',
+                            'internship' => 'فرصت‌های کارمندی',
+                            'job' => 'پشتیبانی در उपयोग شغلی',
+                            'live' => 'استریم زنده',
                         ];
                     @endphp
                     <div class="content-section">
                         <h4 class="section-title">
                             <i class="fas fa-star"></i>
-                            Event Features
+                            ویژگی‌های رویداد
                         </h4>
                         <div class="d-flex flex-column gap-3" id="eventFeatures">
                             @if(isset($event->workshop_details['event_features']) && count($event->workshop_details['event_features']) > 0)
@@ -582,19 +582,19 @@
                             @else
                                 <div class="d-flex align-items-center gap-3">
                                     <i class="fas fa-video text-primary"></i>
-                                    <span>Live Streaming Available</span>
+                                    <span>استریم زنده در دسترس است</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-3">
                                     <i class="fas fa-file-pdf text-primary"></i>
-                                    <span>Digital Resources Included</span>
+                                    <span>منابع دیجیتال شامل است</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-3">
                                     <i class="fas fa-certificate text-primary"></i>
-                                    <span>Certificate of Attendance</span>
+                                    <span>گواهینامه حضور</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-3">
                                     <i class="fas fa-users text-primary"></i>
-                                    <span>Networking Opportunities</span>
+                                    <span>فرصتهای رباط‌سازی</span>
                                 </div>
                             @endif
                         </div>
@@ -605,14 +605,14 @@
                     <div class="content-section mt-4">
                         <h4 class="section-title">
                             <i class="fas fa-envelope-open-text"></i>
-                            Invitation Card
+                            کارت دعوتنامه
                         </h4>
                         @if($event->invitation_card_file)
                         <div class="invitation-card-preview mb-3">
-                            <img src="{{ asset('storage/' . $event->invitation_card_file) }}" alt="Invitation Card" class="img-fluid rounded" style="border: 1px solid rgba(0,0,0,0.1);">
+                            <img src="{{ asset('storage/' . $event->invitation_card_file) }}" alt="کارت دعوتنامه" class="img-fluid rounded" style="border: 1px solid rgba(0,0,0,0.1);">
                         </div>
                         <a href="{{ asset('storage/' . $event->invitation_card_file) }}" download class="btn btn-outline-primary w-100">
-                            <i class="fas fa-download me-2"></i>Download Invitation
+                            <i class="fas fa-download me-2"></i>دانلود دعوتنامه
                         </a>
                         @elseif($event->invitation_card_content)
                         <div class="invitation-text-content p-3 rounded bg-light mb-3">
@@ -646,7 +646,7 @@ function handleRegistration(btn) {
     const csrfToken = $('meta[name="csrf-token"]').attr('content');
 
     if (!csrfToken) {
-        showToast('Security token missing. Please refresh the page.', 'error');
+        showToast('توکین امنیتی غایب است. لطفاً صفحه را بازنمایی کنید.', 'error');
         return;
     }
 
@@ -666,9 +666,9 @@ function handleRegistration(btn) {
         },
         success: function(response) {
             btnLoading.hide();
-            btnText.html('<i class="fas fa-check me-2"></i>Registered!').show();
+            btnText.html('<i class="fas fa-check me-2"></i>ثبت‌نام شده!').show();
             btn.removeClass('register-btn btn-register-hero').addClass('btn-success');
-            showToast(response.message || 'Registration successful! Check your email for confirmation.', 'success');
+            showToast(response.message || 'ثبت‌نام موفقیت‌آمیز بود! ایمیل خود را برای تایید بررسی کنید.', 'success');
         },
         error: function(xhr) {
             btnLoading.hide();
@@ -678,7 +678,7 @@ function handleRegistration(btn) {
             if (xhr.status === 401) {
                 window.location.href = '/login?redirect=' + encodeURIComponent(window.location.href);
             } else {
-                const message = xhr.responseJSON?.message || 'Registration failed. Please try again.';
+                const message = xhr.responseJSON?.message || 'ثبت‌نام ناموفق بود. لطفاً دوباره تلاش کنید.';
                 showToast(message, xhr.status === 400 ? 'warning' : 'error');
             }
         }

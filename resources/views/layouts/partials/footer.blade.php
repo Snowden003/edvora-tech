@@ -21,7 +21,7 @@
             <div class="col-lg-4">
                 <div class="footer-brand">
                     <div class="brand-logo">
-                        <img src="{{ $siteSettings->get('company_logo') ? asset('storage/' . $siteSettings->get('company_logo')) : asset('logo.png') }}" alt="{{ $brandName }}" class="footer-logo" width="44" height="44" />
+                        <img src="{{ $siteSettings->get('company_logo') ? asset('storage/' . $siteSettings->get('company_logo')) : asset('logo.webp') }}" alt="{{ $brandName }}" class="footer-logo" width="44" height="44" decoding="async" />
                         <h4>{{ $brandName }}</h4>
                     </div>
                     <p class="brand-description">

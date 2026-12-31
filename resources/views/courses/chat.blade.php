@@ -351,7 +351,7 @@ body.live-chat-page {
         </a>
 
         <div class="live-chat-title">
-            <img src="{{ $course->thumbnail ? asset('storage/' . $course->thumbnail) : asset('logo.png') }}"
+            <img src="{{ $course->thumbnail ? asset('storage/' . $course->thumbnail) : asset('logo.webp') }}"
                  alt="{{ $course->title }}" class="live-chat-title__avatar">
             <div class="live-chat-title__text">
                 <h1>{{ $course->title }}</h1>
