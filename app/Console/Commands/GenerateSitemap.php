@@ -28,6 +28,17 @@ class GenerateSitemap extends Command
         $this->info("✓ Generated sitemap with {$urlCount} URL(s).");
 
         if ($this->option('save')) {
+            $host = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
+            $isLocalHost = in_array($host, ['localhost', '127.0.0.1', '::1'], true)
+                || str_ends_with($host, '.test')
+                || str_ends_with($host, '.local');
+
+            if (app()->environment(['local', 'testing']) || $isLocalHost) {
+                $this->warn('Skipping static sitemap write: APP_URL is not a public production URL.');
+
+                return self::SUCCESS;
+            }
+
             $filePath = public_path('sitemap.xml');
             file_put_contents($filePath, $xml);
             $this->info("✓ Written static sitemap to {$filePath}");

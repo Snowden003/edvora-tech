@@ -1,12 +1,4 @@
 User-agent: *
-Disallow: /admin/
-Disallow: /admin-panel/
-Disallow: /student/
-Disallow: /teacher/
-Disallow: /broadcasting/
-Disallow: /api/
-Disallow: /profile
-Disallow: /logout
-Disallow: /verify-otp
+Allow: /
 
-Sitemap: /sitemap.xml
+Sitemap: https://edvoratech.com/sitemap.xml

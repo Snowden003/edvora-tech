@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Block path traversal (plain or URL-encoded) and dotfile access before Laravel.
+    RewriteCond %{THE_REQUEST} \s[^\s?]*(?:\.\.|%2e%2e|%2e\.|\.%2e|%00) [NC,OR]
+    RewriteCond %{THE_REQUEST} \s[^\s?]*/\.(?!well-known(?:/|\?|\s)) [NC]
+    RewriteRule ^ - [F,L]
+
+    # Hide Vite's asset manifest, which exposes internal source paths.
+    RewriteCond %{REQUEST_URI} ^/build/(?:manifest(?:\.asset)?)\.json$ [NC]
+    RewriteRule ^ - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -23,6 +32,11 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Never serve dotfiles or sensitive application files from the public directory.
+<FilesMatch "(^\.|^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|tailwind\.config\.js|postcss\.config\.js)$)">
+    Require all denied
+</FilesMatch>
 
 # Ensure Service Worker & Web Manifest are always fresh (Crucial for PWABuilder & Updates)
 <FilesMatch "^(sw\.js|manifest\.json)$">

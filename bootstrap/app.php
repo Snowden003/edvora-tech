@@ -47,6 +47,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ['middleware' => ['web', 'auth']],
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Reject path traversal and dotfile access (e.g. /index.php/../.env) before routing.
+        $middleware->prepend(\App\Http\Middleware\BlockSensitivePaths::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);
@@ -119,14 +122,6 @@ $app->booting(function () use ($app) {
     if (class_exists(\Inertia\ServiceProvider::class) && !$app->providerIsLoaded(\Inertia\ServiceProvider::class)) {
         $app->register(\Inertia\ServiceProvider::class);
     }
-
-    config([
-        'broadcasting.default' => 'pusher',
-        'broadcasting.connections.pusher.key' => config('broadcasting.connections.pusher.key') ?: 'e777bf9f25b68e56f962',
-        'broadcasting.connections.pusher.secret' => config('broadcasting.connections.pusher.secret') ?: '57e3216f0c584f681a6b',
-        'broadcasting.connections.pusher.app_id' => config('broadcasting.connections.pusher.app_id') ?: '2189769',
-        'broadcasting.connections.pusher.options.cluster' => config('broadcasting.connections.pusher.options.cluster') ?: 'mt1',
-    ]);
 });
 
 return $app;

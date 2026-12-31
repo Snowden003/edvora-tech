@@ -32,7 +32,32 @@ Route::get('/language/{locale}', function (string $locale, \Illuminate\Http\Requ
     $request->session()->put('edvora_lang', $locale);
     \Illuminate\Support\Facades\Cookie::queue('edvora_lang', $locale, 60 * 24 * 365, '/', null, null, false, false, 'Lax');
 
-    return redirect()->back(fallback: route('home'));
+    // Only redirect back to a local path; never trust an off-site Referer header.
+    $target = route('home');
+    $referer = $request->headers->get('referer');
+
+    if (is_string($referer) && $referer !== '') {
+        if (str_starts_with($referer, '/') && ! str_starts_with($referer, '//') && ! str_contains($referer, '\\')) {
+            $target = $referer;
+        } else {
+            $parts = parse_url($referer);
+
+            if (
+                is_array($parts)
+                && isset($parts['host'])
+                && strcasecmp($parts['host'], $request->getHost()) === 0
+                && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            ) {
+                $path = $parts['path'] ?? '/';
+
+                if (str_starts_with($path, '/') && ! str_starts_with($path, '//') && ! str_contains($path, '\\')) {
+                    $target = $path . (isset($parts['query']) ? '?' . $parts['query'] : '');
+                }
+            }
+        }
+    }
+
+    return redirect()->to($target);
 })->name('language.switch');
 
 // Dashboard (redirects to role-based dashboard)
@@ -67,43 +92,6 @@ Route::match(['get', 'post'], '/broadcasting/auth', function (\Illuminate\Http\R
         return response()->json(['message' => 'Broadcasting authorization failed: ' . $e->getMessage()], 500);
     }
 })->middleware(['web', 'auth']);
-
-Route::get('/debug-broadcast', function (\Illuminate\Http\Request $request) {
-    $user = $request->user();
-    $course = \App\Models\Course::first();
-
-    $driver = get_class(\Illuminate\Support\Facades\Broadcast::driver());
-    $configDefault = config('broadcasting.default');
-    $pusherKey = config('broadcasting.connections.pusher.key');
-    $cluster = config('broadcasting.connections.pusher.options.cluster');
-
-    $authTest = null;
-    $authError = null;
-    if ($user && $course) {
-        try {
-            require_once base_path('routes/channels.php');
-            $subReq = \Illuminate\Http\Request::create('/broadcasting/auth', 'POST', [
-                'channel_name' => 'presence-course-chat.' . $course->id,
-                'socket_id' => '1234.5678',
-            ]);
-            $subReq->setUserResolver(fn() => $user);
-            $authTest = \Illuminate\Support\Facades\Broadcast::driver('pusher')->auth($subReq);
-        } catch (\Throwable $e) {
-            $authError = $e->getMessage();
-        }
-    }
-
-    return response()->json([
-        'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'role' => $user->role] : 'Not logged in',
-        'config_default' => $configDefault,
-        'broadcaster_class' => $driver,
-        'pusher_key' => $pusherKey,
-        'pusher_cluster' => $cluster,
-        'test_course_id' => $course?->id,
-        'auth_test_result' => $authTest,
-        'auth_test_error' => $authError,
-    ]);
-});
 
 // Google OAuth
 Route::get('/auth/google/redirect', [GoogleController::class, 'redirect'])->name('google.redirect');
@@ -499,10 +487,6 @@ Route::get('/api/events', [EventController::class, 'apiIndex'])->name('api.event
 require __DIR__.'/auth.php';
 
 Route::fallback(function (\Illuminate\Http\Request $request) {
-    $staticPath = public_path(ltrim($request->path(), '/'));
-    if (file_exists($staticPath) && is_file($staticPath)) {
-        return response()->file($staticPath);
-    }
     if (auth()->check()) {
         return redirect(auth()->user()->dashboardRoute());
     }
