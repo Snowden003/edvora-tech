@@ -20,6 +20,19 @@ class EmailOtpController extends Controller
             return redirect($user->dashboardRoute());
         }
 
+        // Make sure every unverified user arriving here has an active code.
+        $hasActiveCode = EmailVerificationCode::where('user_id', $user->id)
+            ->where('expires_at', '>', now())
+            ->exists();
+
+        if (! $hasActiveCode) {
+            try {
+                self::sendOtp($user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return view('auth.verify-otp', ['email' => $user->email]);
     }
 
@@ -49,10 +62,12 @@ class EmailOtpController extends Controller
             return back()->withErrors(['code' => 'The verification code has expired. Please request a new one.']);
         }
 
-        $user->markEmailAsVerified();
+        if ($user->markEmailAsVerified()) {
+            event(new \Illuminate\Auth\Events\Verified($user));
+        }
         $record->delete();
 
-        return redirect($user->dashboardRoute())->with('verified', true);
+        return redirect()->intended($user->dashboardRoute())->with('verified', true);
     }
 
     public function resend(Request $request): RedirectResponse
@@ -71,7 +86,13 @@ class EmailOtpController extends Controller
             return back()->withErrors(['code' => 'Please wait 1 minute before requesting another code.']);
         }
 
-        self::sendOtp($user);
+        try {
+            self::sendOtp($user);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['code' => 'We could not send the verification code. Please try again.']);
+        }
 
         return back()->with('status', 'otp-sent');
     }
@@ -82,12 +103,18 @@ class EmailOtpController extends Controller
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-        EmailVerificationCode::create([
+        $record = EmailVerificationCode::create([
             'user_id'    => $user->id,
             'code'       => $code,
             'expires_at' => now()->addMinutes(10),
         ]);
 
-        Mail::to($user->email)->send(new StudentEmailVerification($user, $code));
+        try {
+            Mail::to($user->email)->send(new StudentEmailVerification($user, $code));
+        } catch (\Throwable $e) {
+            // Do not leave an unusable code behind if delivery failed.
+            $record->delete();
+            throw $e;
+        }
     }
 }

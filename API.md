@@ -23,7 +23,7 @@ Laravel Sanctum (bearer tokens) on top of the existing Inertia web app.
 |---|---|---|
 <<<<<<< HEAD
 | POST | `/auth/register` | `{name,username?,email,password,password_confirmation,phone?}` → `201 {user,token,token_type,email_verified}` + welcome mail (with username) + OTP mail (username is auto-generated if omitted) |
-| POST | `/auth/login` | `{email,password,device_name?}` or `{username,password,device_name?}` → `{user,token,token_type,email_verified}` (401 bad creds, 403 banned) |
+| POST | `/auth/login` | `{email,password,device_name?}` or `{username,password,device_name?}` → `{user,token,token_type,email_verified}` (401 bad creds, 403 banned; `email_verified=false` means the app must open the OTP screen) |
 | POST | `/auth/forgot-password` | `{email}` → sends 6-digit reset code (valid 10 min); always returns generic success |
 | POST | `/auth/reset-password` | `{email,code,password,password_confirmation}` → resets password, revokes existing tokens |
 | GET | `/courses?filter=all\|vip\|upcoming\|finished\|popular&search=&category=<slug>&level=&sort=newest\|popular\|rating&page=&per_page=` | published courses, paginated |
@@ -35,6 +35,8 @@ Laravel Sanctum (bearer tokens) on top of the existing Inertia web app.
 | GET | `/roadmap` | active roadmap stages |
 
 ### Authenticated (`auth:sanctum`)
+> Newly registered students receive a 6-digit OTP by email. Until `POST /auth/verify-otp` succeeds, student-portal endpoints (dashboard, enrollments, courses, quizzes, etc.) return `403` with `success: false`. Auth endpoints (`/auth/me`, `/auth/verify-otp`, `/auth/resend-otp`, `/auth/logout`, `/auth/logout-all`) remain accessible so the app can verify the account.
+
 | Method | Path | Description |
 |---|---|---|
 | GET | `/courses/{slug}` | detail + lessons + `is_enrolled`/`is_wishlisted` flags |

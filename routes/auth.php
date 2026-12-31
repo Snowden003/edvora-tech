@@ -48,7 +48,7 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 
     Route::get('verify-otp',  [EmailOtpController::class, 'show'])->name('otp.show');
-    Route::post('verify-otp', [EmailOtpController::class, 'verify'])->name('otp.verify');
+    Route::post('verify-otp', [EmailOtpController::class, 'verify'])->middleware('throttle:10,1')->name('otp.verify');
     Route::post('resend-otp', [EmailOtpController::class, 'resend'])->middleware('throttle:5,1')->name('otp.resend');
 
     // Email verification routes

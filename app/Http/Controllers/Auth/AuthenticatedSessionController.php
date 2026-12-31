@@ -30,6 +30,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()->role === 'student' && ! $request->user()->hasVerifiedEmail()) {
+            return redirect()->route('otp.show');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 

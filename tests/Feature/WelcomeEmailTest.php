@@ -22,7 +22,7 @@ class WelcomeEmailTest extends TestCase
             'email' => 'zahra@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertRedirect(route('otp.show', absolute: false));
 
         $user = User::where('email', 'zahra@example.com')->firstOrFail();
 
@@ -45,7 +45,7 @@ class WelcomeEmailTest extends TestCase
             'email' => 'ali.reza@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertRedirect(route('otp.show', absolute: false));
 
         $user = User::where('email', 'ali.reza@example.com')->firstOrFail();
         $this->assertNotEmpty($user->username);

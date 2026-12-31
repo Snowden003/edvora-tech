@@ -59,6 +59,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'teacher.onboarded' => \App\Http\Middleware\EnsureTeacherOnboarded::class,
+            'verified.student' => \App\Http\Middleware\EnsureStudentEmailVerified::class,
         ]);
 
         // API pipeline: Sanctum bearer tokens + always-JSON responses/errors.

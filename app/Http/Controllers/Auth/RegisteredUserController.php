@@ -93,7 +93,13 @@ class RegisteredUserController extends Controller
             }
         }
 
-        EmailOtpController::sendOtp($user);
-        return redirect()->route('dashboard');
+        try {
+            EmailOtpController::sendOtp($user);
+        } catch (\Throwable $e) {
+            // OTP mail must not block registration in local/dev environments.
+            report($e);
+        }
+
+        return redirect()->route('otp.show');
     }
 }

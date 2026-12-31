@@ -38,7 +38,7 @@ Route::get('/language/{locale}', function (string $locale, \Illuminate\Http\Requ
 // Dashboard (redirects to role-based dashboard)
 Route::get('/dashboard', function () {
     return redirect(auth()->user()->dashboardRoute());
-})->middleware(['auth'])->name('dashboard');
+})->middleware(['auth', 'verified.student'])->name('dashboard');
 
 
 
@@ -118,7 +118,7 @@ Route::get('/logout', [\App\Http\Controllers\Auth\AuthenticatedSessionController
 Route::post('/contact', [ContactMessageController::class, 'store'])->name('contact.store');
 
 // AI Assistant (authenticated users only)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified.student'])->group(function () {
     Route::get('/ai-chat', [\App\Http\Controllers\AiChatController::class, 'showPage'])->name('ai.chat.page');
     Route::get('/assistant', fn() => redirect()->route('ai.chat.page'))->name('assistant');
     Route::post('/ai-chat', \App\Http\Controllers\AiChatController::class)->name('ai.chat');
@@ -172,7 +172,7 @@ Route::get('/terms',        fn() => view('terms', ['content' => \App\Models\Page
 Route::get('/privacy',      fn() => view('privacy', ['content' => \App\Models\PageContent::get('page_privacy', [])]))->name('privacy');
 
 // Protected routes
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified.student'])->group(function () {
 
     // Course actions (any authenticated user)
     Route::get('/courses/{course}/chat', [CourseChatController::class, 'show'])->name('courses.chat.show');
@@ -206,7 +206,7 @@ Route::middleware(['auth'])->group(function () {
     });
 
     // ─── STUDENT AREA ─── prefix: /student
-    Route::prefix('student')->name('student.')->middleware(['role:student', 'verified'])->group(function () {
+    Route::prefix('student')->name('student.')->middleware(['role:student', 'verified.student'])->group(function () {
         Route::get('/dashboard',         [StudentDashboardController::class, 'index'])->name('dashboard');
         Route::get('/courses',           [StudentDashboardController::class, 'yourCourses'])->name('courses');
         Route::get('/courses/{slug}/learn', [StudentDashboardController::class, 'courseLearning'])->name('courses.learn');

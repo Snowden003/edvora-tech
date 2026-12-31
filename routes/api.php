@@ -76,7 +76,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/notifications/read-all', [NotificationApiController::class, 'markAllAsRead'])->name('notifications.read-all');
 
         // ---- Student portal mirror (web /student/*) --------------------
-        Route::middleware('role:student')->group(function () {
+        Route::middleware(['role:student', 'verified.student'])->group(function () {
             Route::get('/dashboard', [StudentDashboardApiController::class, 'index'])->name('dashboard');
             Route::get('/certificates', [CertificateApiController::class, 'index'])->name('certificates.index');
             Route::get('/leaderboard', [LeaderboardApiController::class, 'index'])->name('leaderboard.index');
