@@ -36,6 +36,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // ---- Public -------------------------------------------------------
     Route::post('/auth/register', [AuthApiController::class, 'register'])->middleware('throttle:5,1')->name('auth.register');
     Route::post('/auth/login', [AuthApiController::class, 'login'])->middleware('throttle:5,1')->name('auth.login');
+    Route::post('/auth/forgot-password', [AuthApiController::class, 'forgotPassword'])->middleware('throttle:5,1')->name('auth.forgot-password');
+    Route::post('/auth/reset-password', [AuthApiController::class, 'resetPassword'])->middleware('throttle:10,1')->name('auth.reset-password');
 
     Route::get('/courses', [CourseApiController::class, 'index'])->name('courses.index');
     Route::get('/courses/categories', [CourseApiController::class, 'categories'])->name('courses.categories');

@@ -3,11 +3,17 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Auth\EmailOtpController;
+use App\Mail\PasswordResetCode as PasswordResetCodeMail;
 use App\Models\EmailVerificationCode;
+use App\Models\PasswordResetCode;
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 
 class AuthApiController extends ApiController
@@ -154,6 +160,115 @@ class AuthApiController extends ApiController
         }
 
         return $this->ok(null, 'A new verification code has been sent.');
+    }
+
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => ['required', 'string', 'email', 'max:255'],
+        ], [
+            'email.required' => 'لطفاً ایمیل خود را وارد کنید.',
+            'email.email' => 'فرمت ایمیل معتبر نیست.',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->fail('لطفاً ایمیل معتبر وارد کنید.', 422, $validator->errors()->toArray());
+        }
+
+        $email = Str::lower(trim($validator->validated()['email']));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        // Always answer with the same message so account existence is not leaked.
+        if ($user && $user->role === 'student' && $user->status !== 'banned') {
+            PasswordResetCode::where('user_id', $user->id)->delete();
+
+            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+            PasswordResetCode::create([
+                'user_id' => $user->id,
+                'code' => Hash::make($code),
+                'expires_at' => now()->addMinutes(10),
+            ]);
+
+            try {
+                Mail::to($user->email)->send(new PasswordResetCodeMail($user, $code));
+            } catch (\Throwable $e) {
+                // Mail delivery must not block the reset request in local/dev.
+                report($e);
+            }
+        }
+
+        return $this->ok(
+            null,
+            'اگر این ایمیل در سیستم ثبت شده باشد، کد بازیابی برای شما ارسال می‌شود.',
+        );
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'code' => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'email.required' => 'لطفاً ایمیل خود را وارد کنید.',
+            'email.email' => 'فرمت ایمیل معتبر نیست.',
+            'code.required' => 'لطفاً کد بازیابی را وارد کنید.',
+            'code.digits' => 'کد بازیابی باید ۶ رقم باشد.',
+            'password.required' => 'لطفاً رمز عبور جدید را وارد کنید.',
+            'password.confirmed' => 'تکرار رمز عبور مطابقت ندارد.',
+            'password.min' => 'رمز عبور باید حداقل ۸ کاراکتر باشد.',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->fail('اطلاعات وارد شده معتبر نیست.', 422, $validator->errors()->toArray());
+        }
+
+        $validated = $validator->validated();
+        $email = Str::lower(trim($validated['email']));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        $invalidCode = fn () => $this->fail(
+            'کد بازیابی نادرست یا منقضی شده است.',
+            422,
+            ['code' => ['کد بازیابی نادرست یا منقضی شده است.']],
+        );
+
+        if (! $user || $user->role !== 'student' || $user->status === 'banned') {
+            return $invalidCode();
+        }
+
+        $record = PasswordResetCode::where('user_id', $user->id)->latest()->first();
+
+        if (! $record) {
+            return $invalidCode();
+        }
+
+        if ($record->isExpired()) {
+            PasswordResetCode::where('user_id', $user->id)->delete();
+
+            return $this->fail(
+                'کد بازیابی منقضی شده است. لطفاً کد جدید دریافت کنید.',
+                422,
+                ['code' => ['کد بازیابی منقضی شده است. لطفاً کد جدید دریافت کنید.']],
+            );
+        }
+
+        if (! Hash::check($validated['code'], $record->code)) {
+            return $invalidCode();
+        }
+
+        $user->forceFill([
+            'password' => Hash::make($validated['password']),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        PasswordResetCode::where('user_id', $user->id)->delete();
+        $user->tokens()->delete();
+
+        event(new PasswordReset($user));
+
+        return $this->ok(null, 'رمز عبور با موفقیت تغییر کرد. اکنون می‌توانید وارد شوید.');
     }
 
     public function logout(Request $request): JsonResponse
