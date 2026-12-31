@@ -132,9 +132,13 @@
                                 <div class="hero-pulse-ring ring-2"></div>
                                 <div class="hero-pulse-ring ring-3"></div>
                             </div>
-                            <img src="{{ $image ?? asset('assets/images/hero_logo_design.png') }}"
+                            <img src="{{ $image ?? asset('assets/images/hero_logo_design.webp') }}"
                                  alt="{{ $imageAlt }}"
-                                 class="hero-main-img" />
+                                 class="hero-main-img"
+                                 width="800"
+                                 height="533"
+                                 decoding="async"
+                                 fetchpriority="high" />
                         </div>
                     @endif
                 </div>

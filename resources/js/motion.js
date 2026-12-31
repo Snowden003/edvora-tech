@@ -67,14 +67,15 @@ function playHero() {
 }
 
 function scheduleHero() {
-    if (document.readyState === 'complete') {
-        playHero();
-        return;
+    // The hero entrance should not wait for window.load (images, fonts and
+    // third-party scripts). Once the DOM is ready the motion layer is already
+    // initialised, so play on the next frame.
+    const play = () => requestAnimationFrame(() => playHero());
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', play, { once: true });
+    } else {
+        play();
     }
-    if (heroScheduled) return;
-    heroScheduled = true;
-
-    window.addEventListener('load', playHero, { once: true });
     setTimeout(playHero, 1200); // safety: never leave a hero paused
 }
 

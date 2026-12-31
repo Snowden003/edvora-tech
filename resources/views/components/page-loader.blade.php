@@ -1,7 +1,7 @@
 @php
     $loaderLocale = app()->getLocale() === 'fa' ? 'fa' : 'en';
 @endphp
-{{-- Global page loader: visible from first paint until the page has fully loaded. --}}
+{{-- Global page loader: visible from first paint until the DOM is ready (not window.load). --}}
 <div
     id="edvoraPageLoader"
     class="edvora-page-loader{{ $loaderLocale === 'fa' ? ' is-rtl' : '' }}"
@@ -31,7 +31,7 @@
             color: #fff;
             opacity: 1;
             visibility: visible;
-            transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.45s ease;
+            transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s ease;
         }
 
         .edvora-page-loader[hidden] {
@@ -308,7 +308,7 @@
     <style>.edvora-page-loader { display: none !important; }</style>
 </noscript>
 
-<script>
+<script data-cfasync="false">
     (function () {
         'use strict';
 
@@ -316,9 +316,9 @@
         if (!loader) return;
 
         var label = loader.querySelector('[data-epl-label]');
-        var MIN_VISIBLE = 550;
-        var FADE_DURATION = 470;
-        var SAFETY_TIMEOUT = 30000;
+        var MIN_VISIBLE = 150;
+        var FADE_DURATION = 280;
+        var SAFETY_TIMEOUT = 1500;
         var visibleSince = performance.now();
         var hideDelayTimer = null;
         var hideFinishTimer = null;
@@ -401,12 +401,17 @@
             hide(true);
         }, SAFETY_TIMEOUT);
 
-        if (document.readyState === 'complete') {
-            hide();
-        } else {
-            window.addEventListener('load', function () {
+        // Hide as soon as the DOM is ready. Waiting for window.load meant the
+        // overlay stayed up while images, fonts and third-party scripts loaded,
+        // and delayed scripts (e.g. Cloudflare Rocket Loader) could miss the
+        // load event entirely. If this script already runs after DOMContentLoaded,
+        // readyState is no longer "loading" and we hide immediately.
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
                 hide();
             }, { once: true });
+        } else {
+            hide();
         }
 
         window.addEventListener('pageshow', function (event) {

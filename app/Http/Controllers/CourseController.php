@@ -15,7 +15,7 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
-        $baseQuery = Course::with(['category', 'teacher'])
+        $baseQuery = Course::query()
             ->where('status', '!=', 'draft');
 
         // Apply filter types (VIP, Upcoming, Finished, Popular)
@@ -70,33 +70,32 @@ class CourseController extends Controller
             };
         }
 
-        $courses = $query->paginate(8)->withQueryString();
+        $courses = $query->with(['category', 'teacher'])->paginate(8)->withQueryString();
         $categories = Category::all();
 
-        // Calculate filter counts for the filter chips
+        // Calculate all filter counts in a single aggregate query.
+        $today = now()->startOfDay();
+        $countsRow = (clone $baseQuery)
+            ->selectRaw(
+                'COUNT(*) AS all_count, '
+                . 'COALESCE(SUM(CASE WHEN is_featured = 1 THEN 1 ELSE 0 END), 0) AS vip_count, '
+                . 'COALESCE(SUM(CASE WHEN start_date >= ? OR (started_at IS NULL AND status = ? AND (end_date IS NULL OR end_date >= ?)) THEN 1 ELSE 0 END), 0) AS upcoming_count, '
+                . 'COALESCE(SUM(CASE WHEN (end_date IS NOT NULL AND end_date < ?) OR status IN (?, ?) THEN 1 ELSE 0 END), 0) AS finished_count, '
+                . 'COALESCE(SUM(CASE WHEN enrolled_count > 0 THEN 1 ELSE 0 END), 0) AS popular_count',
+                [$today, 'published', $today, $today, 'archived', 'completed']
+            )
+            ->first();
+
         $counts = [
-            'all' => (clone $baseQuery)->count(),
-            'vip' => (clone $baseQuery)->where('is_featured', true)->count(),
-            'upcoming' => (clone $baseQuery)->where(function ($q) {
-                $q->where('start_date', '>=', now()->startOfDay())
-                  ->orWhere(function ($sub) {
-                      $sub->whereNull('started_at')
-                          ->where('status', 'published')
-                          ->where(function ($d) {
-                              $d->whereNull('end_date')->orWhere('end_date', '>=', now()->startOfDay());
-                          });
-                  });
-            })->count(),
-            'finished' => (clone $baseQuery)->where(function ($q) {
-                $q->where(function ($sub) {
-                    $sub->whereNotNull('end_date')->where('end_date', '<', now()->startOfDay());
-                })->orWhereIn('status', ['archived', 'completed']);
-            })->count(),
-            'popular' => (clone $baseQuery)->where('enrolled_count', '>', 0)->count(),
+            'all' => (int) ($countsRow->all_count ?? 0),
+            'vip' => (int) ($countsRow->vip_count ?? 0),
+            'upcoming' => (int) ($countsRow->upcoming_count ?? 0),
+            'finished' => (int) ($countsRow->finished_count ?? 0),
+            'popular' => (int) ($countsRow->popular_count ?? 0),
         ];
 
         $totalStudents = User::where('role', 'student')->count();
-        $totalCourses = (clone $baseQuery)->count();
+        $totalCourses = $counts['all'];
         $totalCertificates = Certificate::count();
 
         if ($request->ajax()) {

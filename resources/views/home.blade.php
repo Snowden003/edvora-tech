@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/home-course-showcase.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/home-new-sections.css') }}" />
     <link rel="stylesheet" href="{{ asset('assets/css/home-ai-section.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/home-app-download.css') }}?v={{ file_exists(public_path('assets/css/home-app-download.css')) ? filemtime(public_path('assets/css/home-app-download.css')) : time() }}" />
 @endpush
 
 @section('content')
@@ -122,7 +123,7 @@
                             </div>
 
                             <div class="hero2__card-screen">
-                                <img src="{{ asset('assets/images/hero_logo_design.png') }}" alt="{{ __('public.home_hero_showcase_alt') }}" class="hero2__card-img" fetchpriority="high">
+                                <img src="{{ asset('assets/images/hero_logo_design.webp') }}" alt="{{ __('public.home_hero_showcase_alt') }}" class="hero2__card-img" width="800" height="533" decoding="async" fetchpriority="high">
                                 <div class="hero2__play-pulse">
                                     <div class="play-ring play-ring--1"></div>
                                     <div class="play-ring play-ring--2"></div>
@@ -490,6 +491,108 @@
                                     <div class="home-ai-bot-avatar"><i class="bi bi-robot"></i></div>
                                     <div class="home-ai-bubble-bot">
                                         {!! __('public.home_ai_preview_a_html', ['count' => $totalCourses]) !!}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Edvora Android App Download Section --}}
+    @php
+        $apkPath = public_path('downloads/edvora-app.apk');
+        $apkSize = file_exists($apkPath)
+            ? number_format(filesize($apkPath) / 1048576, 1) . ' MB'
+            : '—';
+        $appIconPath = public_path('assets/images/edvora-app-icon.png');
+    @endphp
+    <section class="home-app-section" id="mobile-app">
+        <div class="home-app-section__glow home-app-section__glow--one" aria-hidden="true"></div>
+        <div class="home-app-section__glow home-app-section__glow--two" aria-hidden="true"></div>
+        <div class="container">
+            <div class="home-app-card" data-reveal>
+                <div class="row g-5 align-items-center">
+                    <div class="col-lg-6">
+                        <span class="home-app-badge">
+                            <i class="bi bi-android2"></i> {{ __('public.home_app_badge') }}
+                        </span>
+                        <h2 class="home-app-title">
+                            {{ __('public.home_app_title') }}<br>
+                            <span class="home-app-title-gradient">{{ __('public.home_app_title_gradient') }}</span>
+                        </h2>
+                        <p class="home-app-desc">
+                            {{ __('public.home_app_desc') }}
+                        </p>
+                        <ul class="home-app-features">
+                            <li><i class="bi bi-play-circle-fill"></i> {{ __('public.home_app_feat_courses') }}</li>
+                            <li><i class="bi bi-patch-check-fill"></i> {{ __('public.home_app_feat_progress') }}</li>
+                            <li><i class="bi bi-bell-fill"></i> {{ __('public.home_app_feat_alerts') }}</li>
+                        </ul>
+                        <div class="home-app-actions">
+                            <a href="{{ asset('downloads/edvora-app.apk') }}"
+                               class="home-app-download-btn"
+                               download="Edvora-Tech.apk"
+                               type="application/vnd.android.package-archive">
+                                <span class="home-app-download-btn__icon"><i class="bi bi-download"></i></span>
+                                <span class="home-app-download-btn__text">
+                                    <strong>{{ __('public.home_app_download') }}</strong>
+                                    <small>{{ __('public.home_app_download_meta', ['size' => $apkSize]) }}</small>
+                                </span>
+                            </a>
+                            <span class="home-app-safe">
+                                <i class="bi bi-shield-check"></i> {{ __('public.home_app_safe') }}
+                            </span>
+                        </div>
+                        <p class="home-app-hint">{{ __('public.home_app_install_hint') }}</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="home-app-visual">
+                            <span class="home-app-float home-app-float--top">
+                                <i class="bi bi-patch-check-fill"></i> {{ __('public.home_app_feat_progress') }}
+                            </span>
+                            <span class="home-app-float home-app-float--bottom">
+                                <i class="bi bi-bell-fill"></i> {{ __('public.home_app_feat_alerts') }}
+                            </span>
+                            <div class="home-app-phone" aria-hidden="true">
+                                <div class="home-app-phone__screen">
+                                    <span class="home-app-phone__notch"></span>
+                                    <div class="home-app-phone__header">
+                                        @if(file_exists($appIconPath))
+                                            <img src="{{ asset('assets/images/edvora-app-icon.png') }}" alt="" class="home-app-phone__logo" />
+                                        @else
+                                            <img src="{{ asset('logo.webp') }}" alt="" class="home-app-phone__logo" />
+                                        @endif
+                                        <div class="home-app-phone__hello">
+                                            <span>{{ __('public.home_app_preview_welcome') }}</span>
+                                            <strong>{{ __('public.brand_name') }}</strong>
+                                        </div>
+                                        <span class="home-app-phone__bell"><i class="bi bi-bell"></i></span>
+                                    </div>
+                                    <div class="home-app-phone__card">
+                                        <span class="home-app-phone__card-label">{{ __('public.home_app_preview_continue') }}</span>
+                                        <strong>{{ __('public.home_app_preview_course') }}</strong>
+                                        <small>{{ __('public.home_app_preview_lesson') }}</small>
+                                        <div class="home-app-phone__bar"><span></span></div>
+                                    </div>
+                                    <div class="home-app-phone__row">
+                                        <div class="home-app-phone__mini">
+                                            <i class="bi bi-patch-question"></i>
+                                            <span>{{ __('public.home_app_preview_quiz') }}</span>
+                                            <strong>{{ __('public.home_app_preview_quiz_meta') }}</strong>
+                                        </div>
+                                        <div class="home-app-phone__mini">
+                                            <i class="bi bi-graph-up-arrow"></i>
+                                            <span>{{ __('public.home_app_preview_progress') }}</span>
+                                            <strong>{{ __('public.home_app_preview_progress_value') }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="home-app-phone__nav">
+                                        <span class="is-active"><i class="bi bi-house-door-fill"></i>{{ __('public.home_app_preview_nav_home') }}</span>
+                                        <span><i class="bi bi-collection-play"></i>{{ __('public.home_app_preview_nav_courses') }}</span>
+                                        <span><i class="bi bi-person-circle"></i>{{ __('public.home_app_preview_nav_profile') }}</span>
                                     </div>
                                 </div>
                             </div>

@@ -23,7 +23,7 @@
                 ['icon' => 'bi bi-book-fill', 'value' => $totalCourses . '+', 'label' => __('public.stat_courses')],
                 ['icon' => 'bi bi-award-fill', 'value' => (string) $totalCertificates, 'label' => __('public.stat_certificates')],
             ]"
-            :image="asset('assets/images/hero_logo_design.png')"
+            :image="asset('assets/images/hero_logo_design.webp')"
             :imageAlt="__('public.courses_hero_alt')"
         />
 
