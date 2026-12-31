@@ -22,7 +22,7 @@ Laravel Sanctum (bearer tokens) on top of the existing Inertia web app.
 | Method | Path | Description |
 |---|---|---|
 <<<<<<< HEAD
-| POST | `/auth/register` | `{name,username?,email,password,password_confirmation,phone?}` → `201 {user,token,token_type,email_verified}` + OTP mail (username is auto-generated if omitted) |
+| POST | `/auth/register` | `{name,username?,email,password,password_confirmation,phone?}` → `201 {user,token,token_type,email_verified}` + welcome mail (with username) + OTP mail (username is auto-generated if omitted) |
 | POST | `/auth/login` | `{email,password,device_name?}` or `{username,password,device_name?}` → `{user,token,token_type,email_verified}` (401 bad creds, 403 banned) |
 | POST | `/auth/forgot-password` | `{email}` → sends 6-digit reset code (valid 10 min); always returns generic success |
 | POST | `/auth/reset-password` | `{email,code,password,password_confirmation}` → resets password, revokes existing tokens |

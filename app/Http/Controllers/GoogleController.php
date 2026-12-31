@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\WelcomeStudent;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
 
 class GoogleController extends Controller
@@ -42,6 +44,13 @@ class GoogleController extends Controller
                 // Mark email as verified since it's from Google
                 $user->email_verified_at = now();
                 $user->save();
+
+                try {
+                    Mail::to($user->email)->send(new WelcomeStudent($user));
+                } catch (\Throwable $e) {
+                    // Welcome mail must not block Google sign-in in local/dev environments.
+                    report($e);
+                }
 
                 // Track teacher referral if present
                 $refCode = session('teacher_referral_code') ?? request()->cookie('edvora_ref');

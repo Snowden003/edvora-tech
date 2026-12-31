@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Auth\EmailOtpController;
 use App\Mail\PasswordResetCode as PasswordResetCodeMail;
+use App\Mail\WelcomeStudent;
 use App\Models\EmailVerificationCode;
 use App\Models\PasswordResetCode;
 use App\Models\User;
@@ -46,6 +47,13 @@ class AuthApiController extends ApiController
             EmailOtpController::sendOtp($user);
         } catch (\Throwable $e) {
             // OTP mail must not block registration in local/dev environments.
+            report($e);
+        }
+
+        try {
+            Mail::to($user->email)->send(new WelcomeStudent($user));
+        } catch (\Throwable $e) {
+            // Welcome mail must not block registration in local/dev environments.
             report($e);
         }
 

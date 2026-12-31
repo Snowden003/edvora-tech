@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Auth\EmailOtpController;
+use App\Mail\WelcomeStudent;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -56,6 +58,13 @@ class RegisteredUserController extends Controller
             'role' => 'student',
             'status' => 'active',
         ]);
+
+        try {
+            Mail::to($user->email)->send(new WelcomeStudent($user));
+        } catch (\Throwable $e) {
+            // Welcome mail must not block registration in local/dev environments.
+            report($e);
+        }
 
         Auth::login($user);
 
