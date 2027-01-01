@@ -339,6 +339,8 @@ Route::middleware(['auth', 'verified.student'])->group(function () {
             Route::get('/', [\App\Http\Controllers\Admin\AdminBookController::class, 'index'])->name('index');
             Route::get('/create', [\App\Http\Controllers\Admin\AdminBookController::class, 'create'])->name('create');
             Route::post('/', [\App\Http\Controllers\Admin\AdminBookController::class, 'store'])->name('store');
+            Route::post('/uploads/chunk', [\App\Http\Controllers\Admin\AdminBookController::class, 'uploadChunk'])->name('uploads.chunk');
+            Route::delete('/uploads/{uploadId}', [\App\Http\Controllers\Admin\AdminBookController::class, 'deleteUpload'])->name('uploads.delete');
             Route::post('/bulk-action', [\App\Http\Controllers\Admin\AdminBookController::class, 'bulkAction'])->name('bulk-action');
             Route::post('/categories', [\App\Http\Controllers\Admin\AdminBookController::class, 'storeCategory'])->name('categories.store');
             Route::get('/{book}/edit', [\App\Http\Controllers\Admin\AdminBookController::class, 'edit'])->name('edit');
